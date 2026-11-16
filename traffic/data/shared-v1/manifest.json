@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "builder_sha256": "6242be61f31c79ace38f6c05eb7691670dc106a510fef01b878060332a17dd50",
+  "tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "max_context": 8192,
+  "seed": 0,
+  "rates": [
+    0.5,
+    1,
+    2,
+    4,
+    8
+  ],
+  "units": {
+    "chat": "requests/s",
+    "agent": "sessions/s"
+  },
+  "counts": {
+    "chat": 1000,
+    "agent": 200
+  },
+  "trace": {
+    "source": "https://raw.githubusercontent.com/HPMLL/BurstGPT/v2.0/data/BurstGPT_1.csv",
+    "sha256": "46fc9480ef0b748ecb2b51d512ff08c196b031782cbe6f78e28044d768e86d5a",
+    "sorted_row_offset": 807917,
+    "timestamp_unit": "seconds"
+  },
+  "files": {
+    "agent.jsonl": "64910f42d125d11a8b7999b777eb854963b93cf3d4ed9b0f699cfcc6a426d861",
+    "agent.manifest.json": "60fb5f164b855ff771855f82c8353627fd46fcd85150965e832886dc6de1d00a",
+    "agent.raw.jsonl": "682c1a51af4d566b845ba7abc05f97b344b7c60506c93f51562015b707faedb2",
+    "arrivals.json": "2d3496833b627ecff3b36ab02124ab0d1b847a4d34ac2ee3e2585ef81abbcd0e",
+    "burst_window.json": "fe6198f205595fe7e6edd3dfb7a31b5181160742481176f1c0313cf02072ff52",
+    "chat.jsonl": "bf9549202a03309c491ff399f69c4c9e46d622e0142725ce5f26269f4229b095",
+    "chat.manifest.json": "7e111a1d7035acc83c026d54d57827ccd9cefaf544e361b6d8c0e3c8748a2743"
+  },
+  "bundle_id": "0f0d868b26c7c5a1c5aebc73dcf68bb5ba78fbcdd3af8fb01fde3b40e82a43da"
+}
