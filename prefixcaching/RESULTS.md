@@ -45,6 +45,7 @@ not isolate the contributions of prefix reuse, memory pressure and queueing.
 
 | Item | Status |
 | --- | --- |
+| Shared budget for upcoming runs | 26,112 tokens = 3,422,552,064 bytes (3.1875 GiB); startup verification and new pilots pending |
 | Full rate grid and repeats | Pending; rates 0.5, 1, 2, 4, 8 across three repeats |
 | Cost at SLO-passing capacity | Pending full sweeps; the table reports costs at the pilot rate |
 | Price normalization | Pilot costs assume $10/hour; the abstract uses $0.71/hour for the L4 |

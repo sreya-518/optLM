@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -20,6 +21,13 @@ def metrics(requests=0, hits=True):
 
 
 class Calculations(unittest.TestCase):
+    def test_cli_defaults_to_shared_kv_budget(self):
+        argv = ["benchmark.py", "run", "--bundle", "unused", "--workload", "chat",
+                "--rate", "1", "--hourly-price", "10", "--out", "unused"]
+        with patch.object(sys, "argv", argv), patch.object(benchmark, "run") as run:
+            benchmark.main()
+        self.assertEqual(run.call_args.args[0].kv_cache_bytes, 26112 * 128 * 1024)
+
     def test_metrics_and_command_isolate_only_prefix_caching(self):
         parsed = benchmark.parse_metrics(metrics(4))
         self.assertEqual(parsed["hits"], 4)

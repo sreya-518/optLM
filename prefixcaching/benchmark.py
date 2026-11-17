@@ -346,7 +346,8 @@ def main():
     trial.add_argument("--workload", choices=["chat", "agent"], required=True)
     trial.add_argument("--rate", type=float, required=True)
     trial.add_argument("--repeat", type=int, default=0)
-    trial.add_argument("--kv-cache-bytes", type=int, required=True, help="same calibrated KV budget in both configurations")
+    trial.add_argument("--kv-cache-bytes", type=int, default=3422552064,
+                       help="KV budget in bytes, fixed across configurations (default: 26112 BF16 Llama tokens)")
     trial.add_argument("--hourly-price", type=float, required=True, help="chosen GPU/VM hourly cost in USD")
     trial.add_argument("--port", type=int, default=8012)
     trial.add_argument("--out", type=Path, required=True)

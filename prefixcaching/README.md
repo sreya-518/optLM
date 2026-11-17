@@ -109,12 +109,14 @@ export OPTLM_HOURLY_PRICE=YOUR_HOURLY_COST_IN_USD
 
 python -m prefixcaching.benchmark run \
   --bundle traffic/data/shared-v1 --workload chat --rate 1 --repeat 0 \
-  --kv-cache-bytes 2147483648 --hourly-price "$OPTLM_HOURLY_PRICE" \
-  --out prefixcaching/results/sweep-v1/chat-r1-repeat0
+  --kv-cache-bytes 3422552064 --hourly-price "$OPTLM_HOURLY_PRICE" \
+  --out prefixcaching/results/sweep-kv26112/chat-r1-repeat0
 ```
 
-The **2 GiB KV budget in the example is a starting point**, not a measured L4
-limit. Calibrate the KV budget on your GPU and keep that exact value for both
+The shared KV budget is **3,422,552,064 bytes (3.1875 GiB)**, equivalent to
+**26,112 tokens** for Llama 3.1 8B with BF16 KV storage at 128 KiB/token. This is
+also the CLI default. It follows the team's L4 allocation and still requires a
+startup check and fresh pilots on this server. Keep that exact value for both
 cache configurations, both workloads, every rate, and all repeats. Startup fails
 if the budget/context cannot fit; the runner never silently changes context,
 precision, or KV allocation. A fixed byte budget prevents differences in
@@ -182,8 +184,8 @@ only the GPU, and keep that convention consistent across workstreams.
 After collecting the complete grid:
 
 ```bash
-python -m prefixcaching.benchmark report prefixcaching/results/sweep-v1 --repeats 3 \
-  > prefixcaching/results/sweep-v1/report.json
+python -m prefixcaching.benchmark report prefixcaching/results/sweep-kv26112 --repeats 3 \
+  > prefixcaching/results/sweep-kv26112/report.json
 ```
 
 The report chooses the highest tested SLO-passing rate for each repeat and
@@ -196,9 +198,11 @@ passes, capacity is null. Mixed protocols and duplicate trials are rejected.
 Cost saving is `1 - mean(cache_on_cost) / mean(cache_off_cost)` and is emitted
 only when both complete sweeps have valid capacity results.
 
-Keep pilots and interrupted attempts outside `sweep-v1` so the report contains
+Keep pilots and interrupted attempts outside `sweep-kv26112` so the report contains
 one trial per workload, cache setting, rate and repeat. Update [RESULTS.md](RESULTS.md)
 as new measurements are reviewed; the current file summarizes both L4 pilots.
+Those initial pilots used 2 GiB. Rerun the pilots with the shared 26,112-token
+budget before the sweep, and keep each KV budget's results in its own directory.
 
 This pipeline has no dependency on `pagedattention/` and never changes its files.
 It does not provision a GPU or start a paid GCP job when you run local checks:
