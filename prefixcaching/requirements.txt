@@ -1,0 +1,3 @@
+httpx>=0.27,<1
+# Install on the NVIDIA GPU host, in its isolated server environment.
+vllm==0.31.0
