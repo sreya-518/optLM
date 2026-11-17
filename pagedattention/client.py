@@ -22,6 +22,10 @@ async def _one_request(http, base_url, model, prompt, out_len, timeout=600):
         "temperature": 0,
         "stream": True,
     }
+    # Prompts in the shared bundle are already rendered with Llama's chat template
+    # (they start with <|begin_of_text|>), so don't let vLLM add a second BOS token.
+    if prompt.startswith("<|begin_of_text|>"):
+        body["add_special_tokens"] = False
     t0 = time.perf_counter()
     first = None
     n = 0

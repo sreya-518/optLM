@@ -51,27 +51,66 @@ async def reset_prefix_cache(base_url):
         return False
 
 
+def trial_size(rate, n, trial_seconds, available):
+    """Requests (or sessions) for one trial. With trial_seconds set, arrivals span
+    about that long at every rate, so fast rates get a real steady-state window
+    instead of a burst that is mostly ramp-up and drain."""
+    if trial_seconds:
+        n = max(n, int(rate * trial_seconds))
+    return min(n, available)
+
+
+ARRIVALS = None  # frozen schedules from the shared bundle (arrivals.json), set by --arrivals
+
+
+def frozen_schedule(workload, rate):
+    """Arrival times for this rate from the shared bundle. The bundle's schedules are
+    one BurstGPT window rescaled per rate, so rates without their own entry (the
+    bisection step) are rescaled from the 1.0 schedule the same way."""
+    key = str(float(rate))
+    if key in ARRIVALS:
+        return ARRIVALS[key][workload]
+    return [t / rate for t in ARRIVALS["1.0"][workload]]
+
+
 async def trial(base_url, model, workload, data, rate, n, seed):
     """One load test at a given rate. Chat: n requests. Agent: n sessions.
-    Each trial draws a different random sample, so repeated prompts from an
-    earlier trial don't inflate the prefix-cache hit rate."""
-    rng = random.Random(f"{seed}-{rate}")
-    data = rng.sample(data, min(n, len(data)))
+    With --arrivals, replays the first n units of the shared bundle in file order on
+    its frozen bursty schedule (same inputs as the rest of the team). Otherwise each
+    trial draws a fresh random sample with Poisson arrivals."""
+    if ARRIVALS is not None:
+        units = data[:n]
+        starts = frozen_schedule(workload, rate)[:n]
+    else:
+        rng = random.Random(f"{seed}-{rate}")
+        units = rng.sample(data, min(n, len(data)))
+        starts = client.poisson_arrivals(len(units), rate, seed)
+    data = units
     cache_reset = await reset_prefix_cache(base_url)
     stop = asyncio.Event()
     before = await client.scrape(base_url)
     sampler = asyncio.create_task(client.sample_kv(base_url, stop))
     if workload == "chat":
-        reqs = data[:n]
-        res, wall = await client.run_open(base_url, model, reqs, client.poisson_arrivals(len(reqs), rate, seed))
+        res, wall = await client.run_open(base_url, model, units, starts)
     else:
-        sess = data[:n]
-        res, wall = await client.run_closed(base_url, model, sess, client.poisson_arrivals(len(sess), rate, seed))
+        res, wall = await client.run_closed(base_url, model, units, starts)
     stop.set()
     series = await sampler
     after = await client.scrape(base_url)
     s = client.summarize(res, wall)
     s["rate"] = rate
+    # Output tokens per second the server was offered. When the trial meets the SLO
+    # the server kept up, so this is the sustained throughput used for $/M tokens.
+    # (out_tok_per_s above divides by wall time, which includes ramp-up and drain.)
+    if workload == "chat":
+        per_unit = sum(r["out_len"] for r in units) / len(units)
+    else:
+        per_unit = sum(st["out_len"] for sess in units for st in sess) / len(units)
+    # Realized arrival rate of the replayed window (bursty schedules don't hit the
+    # nominal rate exactly over a short prefix).
+    span = max(starts) if starts else 0
+    s["realized_rate"] = (len(units) / span) if span else rate
+    s["offered_out_tok_per_s"] = s["realized_rate"] * per_unit
     s["cache_reset"] = cache_reset
     s["preemptions"] = after.get("preemptions", 0) - before.get("preemptions", 0)
     q = after.get("prefix_queries", 0) - before.get("prefix_queries", 0)
@@ -84,11 +123,12 @@ async def trial(base_url, model, workload, data, rate, n, seed):
     return s
 
 
-async def capacity(base_url, model, workload, data, n, seed=0):
+async def capacity(base_url, model, workload, data, n, seed=0, trial_seconds=0):
     """Highest rate in RATES that meets the SLO, refined by one bisection step."""
     trials, best, first_fail = [], None, None
+    size = lambda r: trial_size(r, n, trial_seconds, len(data))
     for r in RATES:
-        t = await trial(base_url, model, workload, data, r, n, seed)
+        t = await trial(base_url, model, workload, data, r, size(r), seed)
         trials.append(t)
         if t["meets_slo"]:
             best = t
@@ -97,7 +137,7 @@ async def capacity(base_url, model, workload, data, n, seed=0):
             break
     if best and first_fail:
         mid = (best["rate"] + first_fail) / 2
-        t = await trial(base_url, model, workload, data, mid, n, seed)
+        t = await trial(base_url, model, workload, data, mid, size(mid), seed)
         trials.append(t)
         if t["meets_slo"]:
             best = t
@@ -125,16 +165,18 @@ def with_server(args, **server_kw):
 def run_config(args, label, server_kw):
     data = load_workload(args.workload, args.data_dir)
     with with_server(args, **server_kw) as srv:
-        best, trials = asyncio.run(capacity(srv.base_url, args.model, args.workload, data, args.n))
+        best, trials = asyncio.run(capacity(srv.base_url, args.model, args.workload, data, args.n,
+                                            trial_seconds=args.trial_seconds))
         kv_tokens = srv.kv_tokens()
     price = GPU_PRICE[args.gpu]
     row = {
         "config": label, "workload": args.workload, "gpu": args.gpu, "model": args.model,
         "max_model_len": args.max_model_len, "kv_tokens": kv_tokens, "server": server_kw,
         "capacity_rate": best["rate"] if best else None,
-        "out_tok_per_s_at_capacity": best["out_tok_per_s"] if best else None,
-        "usd_per_M_out_tokens": client.cost_per_million(price, best["out_tok_per_s"]) if best else None,
-        "usd_per_1k_requests": (price / 3600 * 1000 / best["req_per_s"]) if best and best["req_per_s"] else None,
+        "out_tok_per_s_at_capacity": best["offered_out_tok_per_s"] if best else None,
+        "usd_per_M_out_tokens": client.cost_per_million(price, best["offered_out_tok_per_s"]) if best else None,
+        "usd_per_1k_requests": (price / 3600 * 1000 / best.get("realized_rate", best["rate"])) if best else None,
+        "usd_per_M_out_tokens_wall": client.cost_per_million(price, best["out_tok_per_s"]) if best else None,
         "trials": trials,
     }
     save(args.cmd, row)
@@ -162,9 +204,11 @@ def cmd_paged_vs_static(args):
         with with_server(args) as srv:
             kv = srv.kv_tokens()
     cap = static_max_seqs(kv, args.max_model_len)
-    print(f"KV budget {kv} tokens -> static reservation allows {cap} concurrent requests")
-    run_config(args, "paged", {})
-    run_config(args, "static-emulated", {"max_num_seqs": cap})
+    print(f"KV budget {kv} tokens -> static reservation allows {cap} concurrent requests", flush=True)
+    if "paged" in args.configs:
+        run_config(args, "paged", {})
+    if "static-emulated" in args.configs:
+        run_config(args, "static-emulated", {"max_num_seqs": cap})
 
 
 def cmd_block_size(args):
@@ -202,20 +246,37 @@ def cmd_agent_concurrency(args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["kv-budget", "paged-vs-static", "block-size", "agent-concurrency"])
-    p.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
+    p.add_argument("--model", default="unsloth/Llama-3.1-8B-Instruct",
+                   help="ungated re-upload of meta-llama/Llama-3.1-8B-Instruct (same weights and tokenizer)")
+    p.add_argument("--arrivals", default=None,
+                   help="frozen arrival schedules (shared bundle arrivals.json); replays them instead of Poisson")
     p.add_argument("--gpu", default="L4", choices=list(GPU_PRICE))
     p.add_argument("--workload", default="chat", choices=["chat", "agent"])
     p.add_argument("--data-dir", default="data")
-    p.add_argument("--n", type=int, default=200, help="requests (chat) or sessions (agent) per trial")
+    p.add_argument("--n", type=int, default=200, help="requests (chat) or sessions (agent) per trial; "
+                   "the minimum per trial when --trial-seconds is set")
+    p.add_argument("--trial-seconds", type=float, default=0,
+                   help="size each trial so arrivals span about this many seconds")
     p.add_argument("--max-model-len", type=int, default=8192)
     p.add_argument("--gpu-mem", type=float, default=0.90)
     p.add_argument("--kv-tokens", type=int, default=None, help="skip measuring; use this KV budget")
+    p.add_argument("--rates", type=float, nargs="+", default=None,
+                   help="offered rates to search, ascending (default 0.5 1 2 4 8)")
+    p.add_argument("--configs", nargs="+", default=["paged", "static-emulated"],
+                   choices=["paged", "static-emulated"], help="paged-vs-static: which configs to run")
     p.add_argument("--block-sizes", type=int, nargs="+", default=[16, 32])
     p.add_argument("--concurrency", type=int, nargs="+", default=[1, 2, 4, 8, 16])
     p.add_argument("--base-url", default=None, help="use a running server instead of launching vLLM")
     p.add_argument("--vllm-arg", action="append", default=[],
                    help="extra vllm serve flag, repeatable, e.g. --vllm-arg=--dtype --vllm-arg=half")
     args = p.parse_args()
+    global RATES
+    if args.rates:
+        RATES = sorted(args.rates)
+    if args.arrivals:
+        global ARRIVALS
+        with open(args.arrivals) as f:
+            ARRIVALS = json.load(f)
     {"kv-budget": cmd_kv_budget, "paged-vs-static": cmd_paged_vs_static,
      "block-size": cmd_block_size, "agent-concurrency": cmd_agent_concurrency}[args.cmd](args)
 

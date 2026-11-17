@@ -1,6 +1,6 @@
 # PagedAttention benchmark (OptLM, Mikul)
 
-Measures how much PagedAttention's memory savings are worth in dollars on an L4, for chat and agent traffic (abstract H2), using vLLM and Qwen2.5-7B-Instruct.
+Measures how much PagedAttention's memory savings are worth in dollars on an L4, for chat and agent traffic (abstract H2), using vLLM and Llama 3.1 8B Instruct on the team's shared traffic bundle (Raghav's `traffic/data/shared-v1`).
 
 ## Files
 
@@ -12,11 +12,16 @@ Measures how much PagedAttention's memory savings are worth in dollars on an L4,
 | `make_synthetic.py` | Pilot data in the same format as the real data. |
 | `mock_server.py` | Fake server for testing the code without a GPU. |
 | `gcp/create.sh` | Creates the L4 VM on GCP (project `coms4995-optlm`). |
-| `gcp/startup.sh` | Runs on the VM: installs vLLM, runs the experiments, uploads results to GCS, powers off. |
+| `gcp/startup.sh` | Runs on the VM: installs vLLM, waits for the run bundle, runs the experiments (or the bundle's `plan.sh`), uploads results to GCS, powers off. |
+| `gcp/plan_r6.sh` | Follow-up plan used for run r6: low-rate search for agent and static chat, plus block size. |
+| `RESULTS.md` | Results for runs r5 and r6 (and the r3 pilot). |
 
-Data format (Raghav's real traces should match):
-- `data/chat.jsonl`: `{"prompt", "out_len"}`
-- `data/agent.jsonl`: `{"session_id", "step", "prompt", "out_len", "tool_delay_s"}`
+Data: copy `chat.jsonl`, `agent.jsonl` and `arrivals.json` from `traffic/data/shared-v1` (prefixcaching branch) into `data/`.
+- `data/chat.jsonl`: `{"prompt", "out_len", ...}`, 1000 LMSYS requests, already rendered with the Llama chat template
+- `data/agent.jsonl`: `{"session_id", "step", "prompt", "out_len", "tool_delay_s", ...}`, 200 sessions / 1002 steps
+- `data/arrivals.json`: frozen bursty (BurstGPT) arrival times per rate, used with `--arrivals data/arrivals.json`
+
+The model is `unsloth/Llama-3.1-8B-Instruct`, an ungated re-upload of `meta-llama/Llama-3.1-8B-Instruct` with the same weights and tokenizer, so no Hugging Face token is needed. Prompts that already start with `<|begin_of_text|>` are sent with `add_special_tokens: false` so vLLM doesn't add a second BOS.
 
 ## Experiments
 
@@ -25,27 +30,30 @@ Data format (Raghav's real traces should match):
 3. **`agent-concurrency`**: closed-loop agent sessions at 1, 2, 4, 8, 16 concurrent, prefix caching on. Finds where the prefix-cache hit rate collapses (H2).
 4. **`block-size`**: paged config at block sizes 16 and 32 (8 if the attention backend allows it; unsupported sizes are logged, not fatal).
 
-Capacity = highest request rate (0.5 to 8 req/s, plus one bisection step) where p99 time to first token ≤ 2 s and p99 time per output token ≤ 100 ms. Each trial uses a fresh random sample of prompts and resets the prefix cache when the server allows it.
+Capacity = highest rate (default 0.5 to 8 per second, or `--rates`, plus one bisection step) where p99 time to first token ≤ 2 s and p99 time per output token ≤ 100 ms. With `--arrivals`, each trial replays the first n requests (chat) or sessions (agent) of the shared bundle on its frozen arrival schedule; rates without their own schedule are rescaled from the 1.0 schedule. `--trial-seconds 120` makes every trial cover at least about 2 minutes of arrivals. The prefix cache is reset before each trial. `--configs` limits `paged-vs-static` to one config, and `--kv-tokens` fixes the KV budget so the static cap doesn't drift between launches.
 
 ## Running on GCP
 
-The VM has no external IP (Columbia org policy blocks it), so each region it runs in needs a Cloud NAT; `create.sh` sets that up. Every VM is created with `--max-run-duration=2h`, so Google deletes it after 2 hours no matter what.
+The VM has no external IP (Columbia org policy blocks it), so each region it runs in needs a Cloud NAT; `create.sh` sets that up. Every VM is created with `--max-run-duration=3h` and `--instance-termination-action=DELETE`, so Google deletes it after 3 hours no matter what. When the run finishes, the VM powers itself off; delete it (and the `nat-r` routers) afterwards.
 
 From Cloud Shell in project `coms4995-optlm`:
 
 ```bash
-# upload code (run inside pagedattention/; startup.sh expects it to unpack to pa_bench/)
-tar czf pa_bench.tar.gz --transform 's,^,pa_bench/,' *.py
-gsutil cp pa_bench.tar.gz gcp/startup.sh gcp/create.sh gs://coms4995-optlm-runs/
+# scripts
+gsutil cp gcp/startup.sh gcp/create.sh gs://coms4995-optlm-runs/
 
-# launch a run (tries spot first, then standard, across L4 zones)
-gsutil cat gs://coms4995-optlm-runs/create.sh | bash -s r4
-# spot only gets preempted a lot; standard only:
-gsutil cat gs://coms4995-optlm-runs/create.sh | sed 's/in SPOT STANDARD/in STANDARD/' | bash -s r4
+# launch a run (standard first, then spot, across 17 L4 zones). The VM installs vLLM and
+# downloads the model, then waits up to 45 min for this run's bundle.
+gsutil cat gs://coms4995-optlm-runs/create.sh | bash -s r7
+
+# bundle = code + data (+ optional plan.sh that replaces the default experiment sequence)
+mkdir -p build/pa_bench/data && cp *.py build/pa_bench/ && cp <shared-v1>/{chat.jsonl,agent.jsonl,arrivals.json} build/pa_bench/data/
+cp gcp/plan_r6.sh build/pa_bench/plan.sh   # optional
+(cd build && tar czf pa_bench.tar.gz pa_bench) && gsutil cp build/pa_bench.tar.gz gs://coms4995-optlm-runs/runs/r7/
 
 # watch, then delete the VM when STATUS is DONE or FAILED
-gsutil cat gs://coms4995-optlm-runs/runs/r4/STATUS
-gsutil cat gs://coms4995-optlm-runs/runs/r4/run.log | tail -30
+gsutil cat gs://coms4995-optlm-runs/runs/r7/STATUS
+gsutil cat gs://coms4995-optlm-runs/runs/r7/run.log | tail -30
 gcloud compute instances delete pa-l4 --zone=<zone it landed in> -q
 ```
 
@@ -67,10 +75,9 @@ python experiments.py block-size --workload agent
 
 Test without a GPU: `python mock_server.py &` then add `--base-url http://localhost:8011 --kv-tokens 30000 --model mock` to any command.
 
-## First results (Nov 9, L4, Qwen2.5-7B-Instruct, vLLM 0.31.0, max length 8192)
+## Results
 
-- vLLM KV cache: **72,464 tokens = 3.87 GiB** (56 KiB/token).
-- A server that reserves the full 8192-token context per request fits **8** concurrent requests. That is the static baseline for `paged-vs-static`.
+See `RESULTS.md`. Llama 3.1 8B gets **26,112 tokens (3.19 GiB, 128 KiB/token)** of KV cache on the L4, so a server that reserves the full 8192-token context per request fits only **3** concurrent requests.
 
 ## Notes
 
