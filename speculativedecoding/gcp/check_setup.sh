@@ -1,18 +1,17 @@
 #!/bin/bash
 # READ-ONLY check of Joshita's GCP project before any run. Changes nothing.
-# Reports: billing, enabled APIs, GPU quota, network/NAT, bucket, running VMs.
+# Reports: billing, enabled APIs, GPU quota, network/NAT/IAP firewall rule, running VMs.
 #   bash speculativedecoding/gcp/check_setup.sh
 set -u
 PROJECT=coms4995-jg5150
 REGION=us-central1
-BUCKET=coms4995-jg5150-runs
 
 echo "== gcloud default project: $(gcloud config get-value project 2>/dev/null) (scripts use $PROJECT)"
 echo "== billing enabled: $(gcloud billing projects describe $PROJECT --format='value(billingEnabled)' 2>&1)"
 
-echo "== APIs (compute and storage are needed)"
+echo "== APIs (compute and iap are needed; gcp.sh create turns them on)"
 ENABLED=$(gcloud services list --enabled --project=$PROJECT --format="value(config.name)" 2>&1 </dev/null)
-for api in compute.googleapis.com storage.googleapis.com billingbudgets.googleapis.com; do
+for api in compute.googleapis.com iap.googleapis.com billingbudgets.googleapis.com; do
   echo "$ENABLED" | grep -qx "$api" && echo "  on   $api" || echo "  OFF  $api"
 done
 
@@ -23,11 +22,12 @@ if echo "$ENABLED" | grep -qx compute.googleapis.com; then
   gcloud compute regions describe $REGION --project=$PROJECT --format=json </dev/null |
     python3 -c "import json,sys;[print('  ',q['metric'],'limit',q['limit'],'used',q['usage']) for q in json.load(sys.stdin).get('quotas',[]) if 'L4' in q['metric']]"
   echo "== networks";  gcloud compute networks list --project=$PROJECT --format="value(name)" </dev/null
-  echo "== NAT routers in $REGION"; gcloud compute routers list --project=$PROJECT --regions=$REGION --format="value(name)" </dev/null
-  echo "== VMs (anything listed here is costing money)"; gcloud compute instances list --project=$PROJECT </dev/null
+  echo "== NAT routers in $REGION (none until gcp.sh create)"
+  gcloud compute routers list --project=$PROJECT --filter="name=nat-r" --format="value(name,region.basename())" </dev/null
+  echo "== IAP SSH firewall rule (none until gcp.sh create)"
+  gcloud compute firewall-rules list --project=$PROJECT --filter="name=optlm-iap-ssh" --format="value(name)" </dev/null
+  echo "== VMs (a RUNNING one bills the GPU; a TERMINATED/stopped one still bills its disk)"
+  gcloud compute instances list --project=$PROJECT </dev/null
 else
-  echo "== compute API is off, so quota/network/VM checks are skipped (setup.sh turns it on)"
+  echo "== compute API is off, so quota/network/VM checks are skipped (gcp.sh create turns it on)"
 fi
-
-echo "== bucket gs://$BUCKET"
-gcloud storage buckets describe gs://$BUCKET --format="value(name,location)" 2>&1 </dev/null | head -2
