@@ -19,8 +19,11 @@ if echo "$ENABLED" | grep -qx compute.googleapis.com; then
   echo "== GPU quota (need GPUS_ALL_REGIONS >= 1 and NVIDIA_L4_GPUS >= 1 in $REGION)"
   gcloud compute project-info describe --project=$PROJECT --format=json </dev/null |
     python3 -c "import json,sys;[print('  ',q['metric'],'limit',q['limit'],'used',q['usage']) for q in json.load(sys.stdin).get('quotas',[]) if q['metric']=='GPUS_ALL_REGIONS']"
-  gcloud compute regions describe $REGION --project=$PROJECT --format=json </dev/null |
-    python3 -c "import json,sys;[print('  ',q['metric'],'limit',q['limit'],'used',q['usage']) for q in json.load(sys.stdin).get('quotas',[]) if 'L4' in q['metric']]"
+  # Regions where teammates' L4 VMs have landed, plus our default.
+  for R in us-central1 us-east4 us-west4 us-east1 us-west1 europe-west4 europe-west1; do
+    gcloud compute regions describe $R --project=$PROJECT --format=json </dev/null |
+      python3 -c "import json,sys;q={x['metric']:x for x in json.load(sys.stdin).get('quotas',[])};s=q.get('NVIDIA_L4_GPUS',{});p=q.get('PREEMPTIBLE_NVIDIA_L4_GPUS',{});print('   $R'.ljust(18),'L4 limit',s.get('limit'),'| spot L4 limit',p.get('limit'))"
+  done
   echo "== networks";  gcloud compute networks list --project=$PROJECT --format="value(name)" </dev/null
   echo "== NAT routers in $REGION (none until gcp.sh create)"
   gcloud compute routers list --project=$PROJECT --filter="name=nat-r" --format="value(name,region.basename())" </dev/null
