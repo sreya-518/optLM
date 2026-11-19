@@ -172,6 +172,43 @@ class GateSemantics(unittest.TestCase):
         self.assertEqual(stats["batches"], [])
         self.assertTrue(all(r["dispatched_s"] == r["enqueued_s"] for r in stats["requests"]))
 
+    def test_dropped_upstream_connection_is_retried_once(self):
+        """A connection that closes before any response (the keep-alive race) is retried once."""
+        body = b'data: {"choices": [{"text": "hi"}]}\n\ndata: [DONE]\n\n'
+        reply = (b"HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ncontent-length: "
+                 + str(len(body)).encode() + b"\r\n\r\n" + body)
+
+        def run(drops):
+            upstream_port = free_port()
+            gate, url = start("contbatching.gate", "--upstream", f"http://127.0.0.1:{upstream_port}",
+                              "--policy", "static", "--batch-size", "4")
+            seen = []
+
+            async def handle(reader, writer):
+                await reader.readuntil(b"\r\n\r\n")
+                seen.append(1)
+                if len(seen) > drops:
+                    writer.write(reply)
+                    await writer.drain()
+                writer.close()
+
+            async def main():
+                server = await asyncio.start_server(handle, "127.0.0.1", upstream_port)
+                async with server, httpx.AsyncClient(timeout=30, trust_env=False) as http:
+                    r = await http.post(url + "/v1/completions", json={"prompt": "x", "max_tokens": 1})
+                    stats = (await http.get(url + "/gate/stats")).json()
+                    return r.status_code, r.content, stats["upstream_retries"]
+            try:
+                return asyncio.run(main()), len(seen)
+            finally:
+                gate.kill()
+                gate.wait()
+
+        (status, content, retries), attempts = run(drops=1)
+        self.assertEqual((status, content, retries, attempts), (200, body, 1, 2))
+        (status, _, retries), attempts = run(drops=5)
+        self.assertEqual((status, retries, attempts), (502, 1, 2))  # one retry only, then a real error
+
 
 class HuggingFaceBaseline(unittest.TestCase):
     """The static engine, its API and an hf-mode sweep, with the fake backend (no GPU)."""

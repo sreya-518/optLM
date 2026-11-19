@@ -184,7 +184,8 @@ async def run_trial(base_url, manifest, units, starts, workload, prefix_cache, h
     planned = len(rows)
     fail_at = guaranteed_fail_count(planned)
     loop = asyncio.get_running_loop()
-    limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
+    # Expire idle connections before vLLM's 5 s keep-alive timeout closes them (see gate.py).
+    limits = httpx.Limits(max_connections=None, max_keepalive_connections=None, keepalive_expiry=1.0)
     async with httpx.AsyncClient(limits=limits, timeout=None, trust_env=False) as http:
         async def scrape():
             response = await http.get(base_url + "/metrics", timeout=10)

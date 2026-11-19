@@ -74,6 +74,18 @@ def load_sweeps(results):
     return sweeps, reference
 
 
+def server_errors(trial_paths):
+    """Requests that failed on the server side, per rate (early-stopped requests are not errors).
+    Any such failure makes a trial count as failed, so it is flagged in the report."""
+    found = {}
+    for rate, path in trial_paths.items():
+        requests = json.loads(path.read_text())["requests"]
+        n = sum(1 for r in requests if r["error"] and "SLO failure" not in r["error"])
+        if n:
+            found[rate] = n
+    return found
+
+
 def peak_throughput(trial_paths):
     """Highest output tokens/s among trials that served every request (no early stop)."""
     best = None
@@ -137,6 +149,9 @@ def report(results, bundle_dir):
                 entry = {"repeat": item["config"]["repeat"], "capacity": sweep["capacity"],
                          "first_fail": sweep["first_fail"], "at_grid_ceiling": sweep["at_grid_ceiling"],
                          "trials": sweep["trials"]}
+                errors = server_errors(item["trial_paths"])
+                if errors:
+                    entry["server_errors"] = errors
                 if sweep["capacity"] is not None:
                     entry["at_capacity"] = summarize_capacity_trial(item["trial_paths"][sweep["capacity"]])
                 else:
@@ -227,6 +242,10 @@ def markdown(data):
                                  f"(first fail {r['first_fail']}), {a['requests']} requests; p99 TTFT "
                                  f"{a['ttft_p99_s']:.3f} s, 95% CI {ci(a['ttft_p99_ci95'])}; p99 TPOT "
                                  f"{(a['tpot_p99_s'] or 0) * 1000:.0f} ms")
+                for rate, n in sorted(r.get("server_errors", {}).items()):
+                    lines.append(f"- **Check:** {label}, repeat {r['repeat']}, rate {rate:g}: {n} request(s) "
+                                 "failed on the server; the trial counts as failed, so rerun it if it "
+                                 "would otherwise have passed.")
         lines.append("")
         loads = [(label, item["statistics"]["full_load"]) for label, item in block["configs"].items()
                  if "full_load" in item["statistics"]]

@@ -29,7 +29,11 @@ request-level vs. iteration-level batching. The gate does **not** reproduce the
 padding and memory reservation of a real static engine; the Hugging Face
 baseline (`hf_server.py`) measures that end to end. Continuous mode also passes through the gate
 (as a passthrough), so both modes carry the same proxy hop; a `direct` run
-checks that the gate adds no measurable cost.
+checks that the gate adds no measurable cost (580.2 vs. 580.0 output tokens/s at
+rate 4). The gate closes idle connections to vLLM after 1 s, before vLLM's 5 s
+keep-alive timeout, and retries once if a connection drops before any response;
+retries are counted in each trial's gate stats. Any request that still fails on
+the server is flagged by the report, because it makes its trial count as failed.
 
 **Capacity protocol.**
 - **SLO:** p99 TTFT ≤ 2 s and p99 TPOT ≤ 100 ms, with the same definitions as the prefix-caching benchmark (`summarize_trial` is reused).

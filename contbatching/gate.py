@@ -25,12 +25,17 @@ import argparse
 import asyncio
 import collections
 import json
+import sys
 import time
 
 import httpx
 import uvicorn
 
 POLICIES = ("passthrough", "static")
+# vLLM's HTTP server closes idle keep-alive connections after 5 s, which is also httpx's
+# default expiry. Reusing a connection at that moment loses the request, so the gate
+# drops idle connections well before the server does.
+KEEPALIVE_EXPIRY_S = 1.0
 
 
 class Ticket:
@@ -66,6 +71,7 @@ class Gate:
         self.tickets = []
         self.batches = []
         self.active = 0
+        self.upstream_retries = 0
         self.http = None
         self.wakeup = None
         self.dispatcher = None
@@ -75,7 +81,8 @@ class Gate:
 
     # ----------------------------------------------------------------- lifecycle
     async def startup(self):
-        limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
+        limits = httpx.Limits(max_connections=None, max_keepalive_connections=None,
+                              keepalive_expiry=KEEPALIVE_EXPIRY_S)
         self.http = httpx.AsyncClient(limits=limits, timeout=None, trust_env=False)
         self.wakeup = asyncio.Event()
         if self.policy == "static":
@@ -136,6 +143,7 @@ class Gate:
             else:
                 self.tickets.clear()
                 self.batches.clear()
+                self.upstream_retries = 0
                 self.origin = time.monotonic()
                 await respond(send, 200, b"true", b"application/json")
         elif path == "/v1/completions" and method == "POST":
@@ -145,7 +153,7 @@ class Gate:
 
     def stats(self):
         return {"policy": self.policy, "batch_size": self.batch_size if self.policy == "static" else None,
-                "queued": len(self.queue), "active": self.active,
+                "queued": len(self.queue), "active": self.active, "upstream_retries": self.upstream_retries,
                 "batches": self.batches, "requests": [t.record() for t in self.tickets]}
 
     async def completion(self, receive, send, body):
@@ -186,23 +194,32 @@ class Gate:
 
     async def stream(self, ticket, body, send):
         started = False
-        try:
-            async with self.http.stream("POST", self.upstream + "/v1/completions", content=body,
-                                        headers={"content-type": "application/json"}) as upstream:
-                content_type = upstream.headers.get("content-type", "text/event-stream").encode()
-                await send({"type": "http.response.start", "status": upstream.status_code,
-                            "headers": [(b"content-type", content_type)]})
-                started = True
-                async for chunk in upstream.aiter_raw():
-                    if chunk:
-                        await send({"type": "http.response.body", "body": chunk, "more_body": True})
-                await send({"type": "http.response.body", "body": b"", "more_body": False})
-        except httpx.HTTPError as error:
-            if not started:
+        for attempt in (1, 2):
+            try:
+                async with self.http.stream("POST", self.upstream + "/v1/completions", content=body,
+                                            headers={"content-type": "application/json"}) as upstream:
+                    content_type = upstream.headers.get("content-type", "text/event-stream").encode()
+                    await send({"type": "http.response.start", "status": upstream.status_code,
+                                "headers": [(b"content-type", content_type)]})
+                    started = True
+                    async for chunk in upstream.aiter_raw():
+                        if chunk:
+                            await send({"type": "http.response.body", "body": chunk, "more_body": True})
+                    await send({"type": "http.response.body", "body": b"", "more_body": False})
+                return
+            except httpx.HTTPError as error:
+                print(f"{time.strftime('%H:%M:%S')} request {ticket.index} attempt {attempt}: "
+                      f"{type(error).__name__}: {error}", file=sys.stderr, flush=True)
+                if started:
+                    raise
+                # Nothing reached the client yet, so one retry on a fresh connection is safe;
+                # a connection that broke before any response means vLLM never served it.
+                if attempt == 1 and isinstance(error, httpx.TransportError):
+                    self.upstream_retries += 1
+                    continue
                 message = json.dumps({"error": f"gate could not reach upstream: {error}"}).encode()
                 await respond(send, 502, message, b"application/json")
-            else:
-                raise
+                return
 
     async def forward(self, scope, send, body):
         """Pass any other route (metrics, health, cache reset, models) straight through."""
