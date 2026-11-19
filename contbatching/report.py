@@ -8,6 +8,13 @@ deviation across repeats of capacity, throughput and cost at capacity. Each p99
 gets a 95% bootstrap confidence interval (resampling requests), because p99
 from 200-1,000 requests rests on only a few values. When a configuration fails
 even at the lowest tried rate, its cost is reported as a lower bound.
+
+A second table gives full-load throughput, ignoring latency: the highest output
+tokens per second among trials that served every request, and the cost per token
+at that throughput. Under the 2 s TTFT target every static system fails, so this
+is how the Hugging Face baseline and static batching are compared on cost.
+
+    python -m contbatching.report --subset 200     # are the first 200 requests representative?
 """
 import argparse
 import json
@@ -19,8 +26,8 @@ import statistics
 from prefixcaching.benchmark import percentile
 from traffic import bundle
 
-PROTOCOL_KEYS = ("bundle_id", "model_revision", "kv_cache_bytes", "prefix_cache", "hourly_price",
-                 "slo_ttft_s", "slo_tpot_s", "warmup_requests")
+PROTOCOL_KEYS = ("bundle_id", "model_revision", "hourly_price", "slo_ttft_s", "slo_tpot_s", "warmup_requests")
+VLLM_KEYS = ("kv_cache_bytes", "prefix_cache")  # do not apply to the Hugging Face baseline
 
 
 def bootstrap_p99(values, resamples=1000, seed=0):
@@ -55,12 +62,46 @@ def load_sweeps(results):
     if not sweeps:
         raise ValueError(f"no sweep.json files under {results}")
     reference = {key: sweeps[0]["protocol"][key] for key in PROTOCOL_KEYS}
+    vllm = [item for item in sweeps if item["config"]["mode"] != "hf"]
+    if vllm:
+        reference.update({key: vllm[0]["protocol"][key] for key in VLLM_KEYS})
     for item in sweeps:
-        differing = [k for k in PROTOCOL_KEYS if item["protocol"][k] != reference[k]]
+        keys = PROTOCOL_KEYS + (VLLM_KEYS if item["config"]["mode"] != "hf" else ())
+        differing = [k for k in keys if item["protocol"][k] != reference[k]]
         if differing:
             raise ValueError(f"mixed protocols ({', '.join(differing)}) in {item['folder']}; "
                              "keep different settings in different result directories")
     return sweeps, reference
+
+
+def peak_throughput(trial_paths):
+    """Highest output tokens/s among trials that served every request (no early stop)."""
+    best = None
+    for path in trial_paths.values():
+        trial = json.loads(path.read_text())
+        s = trial["summary"]
+        if s["successful_requests"] == s["planned_requests"] and not s.get("aborted"):
+            if best is None or s["out_tokens_per_s"] > best["out_tokens_per_s"]:
+                best = {"rate": trial["rate"], "out_tokens_per_s": s["out_tokens_per_s"],
+                        "ttft_p99_s": s["ttft_p99_s"], "tpot_p99_s": s["tpot_p99_s"]}
+    return best
+
+
+def subset_check(bundle_dir, workload, n):
+    rows = bundle.read_jsonl(bundle_dir / f"{workload}.jsonl")
+    if workload == "agent":
+        sessions = set(list(dict.fromkeys(row["session_id"] for row in rows))[:n])
+        subset = [row for row in rows if row["session_id"] in sessions]
+    else:
+        subset = rows[:n]
+
+    def describe(values):
+        values = sorted(values)
+        return {"mean": statistics.mean(values), "p50": percentile(values, 50), "p90": percentile(values, 90),
+                "max": values[-1]}
+    return {f"{label} ({len(data)} requests)": {"prompt_len": describe([r["prompt_len"] for r in data]),
+                                                "out_len": describe([r["out_len"] for r in data])}
+            for label, data in (("all", rows), (f"first {n}", subset))}
 
 
 def summarize_capacity_trial(path):
@@ -116,6 +157,13 @@ def report(results, bundle_dir):
             elif not passing:
                 stats["cost_lower_bound_usd_per_million"] = min(r["cost_lower_bound_usd_per_million"]
                                                                 for r in repeats)
+            peaks = [peak_throughput(item["trial_paths"]) for item in group if item["config"]["label"] == label]
+            peaks = [peak for peak in peaks if peak]
+            if peaks:
+                tps = mean_sd([peak["out_tokens_per_s"] for peak in peaks])
+                stats["full_load"] = {"out_tokens_per_s": tps, "rates": [peak["rate"] for peak in peaks],
+                                      "usd_per_million_output_tokens":
+                                          protocol["hourly_price"] * 1e6 / (3600 * tps["mean"])}
             configs[label] = {"by_repeat": repeats, "statistics": stats}
         comparison = {}
         continuous = configs.get("continuous", {}).get("statistics", {})
@@ -144,10 +192,14 @@ def fmt(stat, scale=1.0, digits=3):
 
 def markdown(data):
     p = data["protocol"]
+    vllm = (f"vLLM KV budget {p['kv_cache_bytes']:,} bytes, prefix cache {'on' if p['prefix_cache'] else 'off'}, "
+            if "kv_cache_bytes" in p else "")
+    hf = any(label.startswith("hf-") for block in data["workloads"].values() for label in block["configs"])
     lines = ["# Continuous batching results (draft)", "",
-             f"Bundle `{p['bundle_id'][:12]}`, KV budget {p['kv_cache_bytes']:,} bytes, "
-             f"prefix cache {'on' if p['prefix_cache'] else 'off'}, ${p['hourly_price']}/hour, "
-             f"SLO p99 TTFT ≤ {p['slo_ttft_s']} s and p99 TPOT ≤ {p['slo_tpot_s'] * 1000:.0f} ms.", ""]
+             f"Bundle `{p['bundle_id'][:12]}`, {vllm}${p['hourly_price']}/hour, "
+             f"SLO p99 TTFT ≤ {p['slo_ttft_s']} s and p99 TPOT ≤ {p['slo_tpot_s'] * 1000:.0f} ms."
+             + (" `hf-b*` rows are the Hugging Face Transformers baseline (static batches, padded, "
+                "no PagedAttention, no prefix cache)." if hf else ""), ""]
     for workload, block in data["workloads"].items():
         lines += [f"## {workload.capitalize()}", "",
                   "| Configuration | Repeats | Capacity (mean ± sd) | Output tokens/s at capacity | "
@@ -176,6 +228,17 @@ def markdown(data):
                                  f"{a['ttft_p99_s']:.3f} s, 95% CI {ci(a['ttft_p99_ci95'])}; p99 TPOT "
                                  f"{(a['tpot_p99_s'] or 0) * 1000:.0f} ms")
         lines.append("")
+        loads = [(label, item["statistics"]["full_load"]) for label, item in block["configs"].items()
+                 if "full_load" in item["statistics"]]
+        if loads:
+            lines += ["Full-load throughput (latency ignored; best trial that served every request):", "",
+                      "| Configuration | Output tokens/s | $ per million output tokens | At rate(s) |",
+                      "| --- | ---: | ---: | --- |"]
+            for label, load in loads:
+                lines.append(f"| {label} | {fmt(load['out_tokens_per_s'], digits=1)} | "
+                             f"{load['usd_per_million_output_tokens']:.3f} | "
+                             f"{', '.join(f'{r:g}' for r in load['rates'])} |")
+            lines.append("")
         for label, c in block["continuous_vs_static"].items():
             if "cost_saving_fraction" in c:
                 lines.append(f"- Continuous vs {label}: {c['cost_saving_fraction']:.0%} lower cost per token, "
@@ -189,10 +252,17 @@ def markdown(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("results", type=Path)
+    parser.add_argument("results", type=Path, nargs="?")
     parser.add_argument("--bundle", type=Path, default=Path("traffic/data/shared-v1"))
     parser.add_argument("--markdown", type=Path, help="also write a markdown summary here")
+    parser.add_argument("--subset", type=int, help="compare the first N requests/sessions with the whole workload")
+    parser.add_argument("--workload", choices=["chat", "agent"], default="chat")
     args = parser.parse_args()
+    if args.subset:
+        print(json.dumps(subset_check(args.bundle, args.workload, args.subset), indent=2))
+        return
+    if args.results is None:
+        parser.error("give a results directory, or --subset N")
     data = report(args.results, args.bundle)
     print(json.dumps(data, indent=2, allow_nan=False))
     if args.markdown:

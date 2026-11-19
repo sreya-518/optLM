@@ -173,5 +173,95 @@ class GateSemantics(unittest.TestCase):
         self.assertTrue(all(r["dispatched_s"] == r["enqueued_s"] for r in stats["requests"]))
 
 
+class HuggingFaceBaseline(unittest.TestCase):
+    """The static engine, its API and an hf-mode sweep, with the fake backend (no GPU)."""
+
+    def test_engine_serves_strict_static_batches_with_padding(self):
+        from contbatching import hf_server
+
+        class Counting(hf_server.FakeBackend):
+            decodes = 0
+
+            def decode(self, state, last):
+                Counting.decodes += 1
+                return super().decode(state, last)
+
+        lengths = [5, 60, 10, 120, 20, 1, 40, 60, 5]
+
+        async def run():
+            loop = asyncio.get_running_loop()
+            engine = hf_server.Engine(Counting(step_s=0.001, step_s_per_row=0), batch_size=4)
+            requests = [hf_server.Request([0] * 10, n, loop) for n in lengths]
+            for request in requests:
+                engine.submit(request)
+
+            async def collect(request):
+                times, tokens = [], 0
+                while True:
+                    kind, _ = await request.events.get()
+                    times.append(loop.time())
+                    if kind == "token":
+                        tokens += 1
+                    else:
+                        self.assertEqual(kind, "done")
+                        return tokens, times[0], times[-1]
+            return await asyncio.gather(*map(collect, requests))
+
+        results = asyncio.run(run())
+        self.assertEqual([tokens for tokens, _, _ in results], lengths)
+        batches = [range(0, 4), range(4, 8), range(8, 9)]
+        for earlier, later in zip(batches, batches[1:]):
+            batch_end = max(results[i][2] for i in earlier)
+            self.assertGreaterEqual(min(results[i][1] for i in later), batch_end)
+        # Every row decodes until the longest request in its batch is done.
+        self.assertEqual(Counting.decodes, sum(max(lengths[i] for i in b) - 1 for b in batches))
+
+    def test_api_matches_what_the_benchmark_expects(self):
+        server, url = start("contbatching.hf_server", "--fake", "--bundle", str(BUNDLE), "--batch-size", "2")
+        try:
+            row = {"prompt": "hello " * 40, "out_len": 7}
+            model = json.loads((BUNDLE / "manifest.json").read_text())["model"]
+
+            async def run():
+                async with httpx.AsyncClient(timeout=30, trust_env=False) as http:
+                    first = []
+                    got = await benchmark.completion(http, url, model, row, first.append)
+                    bad = await http.post(url + "/v1/completions", json={**row, "prompt": row["prompt"],
+                                          "max_tokens": 7, "temperature": 0.7, "stream": True})
+                    metrics = benchmark.parse_metrics((await http.get(url + "/metrics")).text)
+                    return got, first, bad.status_code, metrics
+            got, first, bad_status, metrics = asyncio.run(run())
+            self.assertEqual(len(first), 1)
+            self.assertEqual(bad_status, 400)
+            self.assertEqual(metrics["running"], 0)
+            self.assertIn("kv_usage", metrics)
+        finally:
+            server.kill()
+            server.wait()
+
+    def test_hf_sweep_and_report(self):
+        import tempfile
+        server, url = start("contbatching.hf_server", "--fake", "--fake-step-ms", "0.5", "--bundle", str(BUNDLE),
+                            "--batch-size", "4")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                command = [sys.executable, "-m", "contbatching.benchmark", "--bundle", str(BUNDLE),
+                           "--workload", "chat", "--mode", "hf", "--batch-size", "4", "--base-url", url,
+                           "--prefix-cache", "off", "--hourly-price", "0.71", "--max-units", "24",
+                           "--rates", "2", "--min-rate", "2", "--bisect", "0", "--no-early-stop", "--out", tmp]
+                subprocess.run(command, check=True, capture_output=True, timeout=300)
+                folder = Path(tmp) / "chat" / "hf-b4" / "repeat0"
+                trial = json.loads((folder / "rate-2.json").read_text())
+                self.assertEqual(trial["summary"]["successful_requests"], 24)
+                report = subprocess.run([sys.executable, "-m", "contbatching.report", tmp, "--bundle", str(BUNDLE)],
+                                        check=True, capture_output=True, text=True, timeout=120)
+                stats = json.loads(report.stdout)["workloads"]["chat"]["configs"]["hf-b4"]["statistics"]
+                self.assertIn("full_load", stats)
+                self.assertGreater(stats["full_load"]["out_tokens_per_s"]["mean"], 0)
+        finally:
+            server.kill()
+            server.wait()
+
+
 if __name__ == "__main__":
     unittest.main()

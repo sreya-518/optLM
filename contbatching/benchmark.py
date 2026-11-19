@@ -9,6 +9,8 @@ Modes:
   continuous  requests pass through the gate unchanged; vLLM batches continuously
   static      the gate forms batches of up to B requests (request-level batching)
   direct      no gate at all; used once to show the gate itself adds no cost
+  hf          the Hugging Face Transformers baseline (hf_server.py): a real static
+              engine with padding, no PagedAttention and no CUDA graphs
 
 Capacity protocol:
   * Rates: the bundle's frozen grid (0.5, 1, 2, 4, 8), ascending, stopping at the
@@ -55,7 +57,7 @@ SLO_TTFT_S = 2.0
 SLO_TPOT_S = 0.1
 WARMUP_REQUESTS = 20
 LOW_RATE_UNITS = {"chat": 200, "agent": 40}
-MODES = ("continuous", "static", "direct")
+MODES = ("continuous", "static", "direct", "hf")
 
 
 class TrialAborted(Exception):
@@ -330,6 +332,38 @@ def wait_for_free_port(port, timeout_s=180):
 
 
 @contextmanager
+def hf_process(bundle_dir, batch_size, port, log_path):
+    """Start the Hugging Face baseline server and stop it afterwards."""
+    wait_for_free_port(port)
+    command = [sys.executable, "-m", "contbatching.hf_server", "--bundle", str(bundle_dir),
+               "--batch-size", str(batch_size), "--port", str(port)]
+    with log_path.open("x") as log:
+        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            url = f"http://127.0.0.1:{port}"
+            with httpx.Client(timeout=2, trust_env=False) as http:
+                for _ in range(600):  # loading 15 GB of weights can take a few minutes
+                    if process.poll() is not None:
+                        raise RuntimeError(f"Hugging Face server exited; inspect {log_path}")
+                    try:
+                        if http.get(url + "/health").status_code == 200:
+                            break
+                    except httpx.HTTPError:
+                        pass
+                    time.sleep(1)
+                else:
+                    raise TimeoutError(f"Hugging Face server did not start; inspect {log_path}")
+            logger.info("Hugging Face baseline ready: static batch size %s at %s", batch_size, url)
+            yield url
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+                process.wait(timeout=60)
+            except (ProcessLookupError, subprocess.TimeoutExpired):
+                os.killpg(process.pid, signal.SIGKILL)
+
+
+@contextmanager
 def gate_process(upstream, port, policy, batch_size, log_path):
     wait_for_free_port(port)
     command = [sys.executable, "-m", "contbatching.gate", "--upstream", upstream, "--port", str(port),
@@ -372,8 +406,10 @@ def environment():
     except (OSError, subprocess.CalledProcessError):
         gpu = None
     here = Path(__file__).parent
-    return {"vllm": package("vllm"), "httpx": package("httpx"), "python": sys.version.split()[0], "gpu": gpu,
+    return {"vllm": package("vllm"), "httpx": package("httpx"), "transformers": package("transformers"),
+            "torch": package("torch"), "python": sys.version.split()[0], "gpu": gpu,
             "benchmark_sha256": bundle.digest(Path(__file__)), "gate_sha256": bundle.digest(here / "gate.py"),
+            "hf_server_sha256": bundle.digest(here / "hf_server.py"),
             "replay_sha256": bundle.digest(Path(replay.__file__)),
             "prefixcaching_benchmark_sha256": bundle.digest(Path(pc.__file__))}
 
@@ -382,7 +418,7 @@ def environment():
 def sweep(args):
     manifest = bundle.verify(args.bundle)
     grid = sorted(args.rates or manifest["rates"])
-    label = f"static-b{args.batch_size}" if args.mode == "static" else args.mode
+    label = {"static": f"static-b{args.batch_size}", "hf": f"hf-b{args.batch_size}"}.get(args.mode, args.mode)
     out = args.out / args.workload / label / f"repeat{args.repeat}"
     if out.exists():
         raise ValueError(f"{out} exists; use a new --out directory or remove the old sweep first")
@@ -394,10 +430,11 @@ def sweep(args):
                 "warmup_requests": WARMUP_REQUESTS, "rate_grid": grid, "min_rate": args.min_rate,
                 "bisect_steps": args.bisect, "low_rate_units": LOW_RATE_UNITS[args.workload],
                 "max_units": args.max_units, "early_stop": not args.no_early_stop,
-                "server": "external " + args.base_url if args.base_url else "vllm (prefixcaching.server_command)",
+                "server": "external " + args.base_url if args.base_url else
+                          "hf_server.py (Transformers)" if args.mode == "hf" else "vllm (prefixcaching.server_command)",
                 "environment": environment()}
     config = {"workload": args.workload, "mode": args.mode, "label": label,
-              "batch_size": args.batch_size if args.mode == "static" else None, "repeat": args.repeat}
+              "batch_size": args.batch_size if args.mode in ("static", "hf") else None, "repeat": args.repeat}
     (out / "protocol.json").write_text(json.dumps({"protocol": protocol, "config": config}, indent=2) + "\n")
     handlers = [logging.StreamHandler(), logging.FileHandler(out / "progress.log", mode="x")]
     formatter = logging.Formatter("%(asctime)s %(message)s", datefmt="%H:%M:%S")
@@ -411,12 +448,15 @@ def sweep(args):
         with ExitStack() as stack:
             if args.base_url:
                 upstream = args.base_url.rstrip("/")
+            elif args.mode == "hf":
+                upstream = stack.enter_context(hf_process(args.bundle, args.batch_size, args.hf_port,
+                                                          out / "hf_server.log"))
             else:
                 command = pc.server_command(manifest, prefix_cache, args.vllm_port, args.kv_cache_bytes)
                 protocol["server_command"] = command
                 wait_for_free_port(args.vllm_port)
                 upstream = stack.enter_context(pc.server(command, out / "server.log", args.vllm_port))
-            if args.mode == "direct":
+            if args.mode in ("direct", "hf"):
                 target = upstream
             else:
                 policy = "static" if args.mode == "static" else "passthrough"
@@ -430,14 +470,15 @@ def sweep(args):
                 logger.info("Trial %s %s rate=%g (%s units%s)", args.workload, label, rate, len(units),
                             ", rescaled schedule" if derived else "")
                 trial = asyncio.run(run_trial(target, manifest, units, starts, args.workload, prefix_cache,
-                                              args.hourly_price, gate=args.mode != "direct",
+                                              args.hourly_price, gate=args.mode not in ("direct", "hf"),
                                               early_stop=not args.no_early_stop))
                 trial.update(config=config, rate=rate, rate_unit=manifest["units"][args.workload],
                              derived_schedule=derived, units=len(units))
                 (out / f"rate-{rate:g}.json").write_text(json.dumps(trial, allow_nan=False) + "\n")
                 s = trial["summary"]
-                logger.info("  -> %s | p99 TTFT %.2fs | p99 TPOT %s | %.1f tok/s | $/M tok %s%s",
-                            "PASS" if s["meets_slo"] else "FAIL", s["ttft_p99_s"] or float("nan"),
+                logger.info("  -> %s | p99 TTFT %s | p99 TPOT %s | %.1f tok/s | $/M tok %s%s",
+                            "PASS" if s["meets_slo"] else "FAIL",
+                            f"{s['ttft_p99_s']:.2f}s" if s["ttft_p99_s"] is not None else "n/a (none finished)",
                             f"{s['tpot_p99_s'] * 1000:.0f} ms" if s["tpot_p99_s"] else "n/a",
                             s["out_tokens_per_s"], f"{s['usd_per_million_output_tokens']:.3f}"
                             if s["usd_per_million_output_tokens"] else "n/a",
@@ -503,11 +544,14 @@ def main():
     parser.add_argument("--base-url", help="use an already running server (mock, Hugging Face baseline)")
     parser.add_argument("--vllm-port", type=int, default=8012)
     parser.add_argument("--gate-port", type=int, default=8013)
+    parser.add_argument("--hf-port", type=int, default=8020)
     parser.add_argument("--out", type=Path, default=Path("contbatching/results"))
     args = parser.parse_args()
     if args.repeat < 0 or args.batch_size < 1 or args.hourly_price <= 0 or args.kv_cache_bytes <= 0 \
             or args.min_rate <= 0 or args.bisect < 0 or (args.max_units is not None and args.max_units < 1):
         parser.error("invalid numeric argument")
+    if args.mode == "hf" and args.prefix_cache == "on":
+        parser.error("the Hugging Face baseline has no prefix cache; use --prefix-cache off")
     sweep(args)
 
 
