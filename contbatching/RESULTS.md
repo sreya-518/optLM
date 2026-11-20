@@ -17,12 +17,12 @@ continuous batching itself.
 | | |
 | --- | --- |
 | Model | `meta-llama/Llama-3.1-8B-Instruct`, revision `0e9e39f2`, BF16, max context 8,192 |
-| Hardware | 1× NVIDIA L4 (24 GB), GCP `g2-standard-8`, priced at $0.71/hour |
+| Hardware | 1× NVIDIA L4 (24 GB) on a GCP `g2-standard-8` VM (Flex-start), us-central1 |
 | Server | vLLM 0.31.0, KV budget 3,422,552,064 bytes (26,112 tokens), prefix caching on, seed 0 |
 | Traffic | Team bundle `0f0d868b26c7`: 1,000 LMSYS-Chat-1M requests; 200 agent sessions (1,002 steps); BurstGPT arrival times |
 | Latency target | p99 time to first token (TTFT) ≤ 2 s and p99 time per output token (TPOT) ≤ 100 ms |
 | Capacity | Highest arrival rate that meets the target (requests/s for chat, sessions/s for agent) |
-| Cost | $0.71/hour ÷ output tokens per hour at capacity |
+| Cost | $0.71/hour ÷ output tokens per hour at capacity. $0.71 is the course's listed on-demand L4 price (`g2-standard-4`), used by the whole team so results compare; our VM's actual rate differs, and every cost scales linearly with the hourly price |
 
 **Same traffic, different admission rule.** Every configuration replays the same
 prompts, output lengths and arrival times. A small gate in front of vLLM either
