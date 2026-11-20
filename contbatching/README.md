@@ -1,5 +1,7 @@
 # Continuous batching (Sreya)
 
+**Results: see [RESULTS.md](RESULTS.md).**
+
 Measures how much continuous batching cuts the cost per output token on the
 team's frozen chat and agent workloads, against static (request-level)
 batching, on one L4 with Llama 3.1 8B.
@@ -9,6 +11,8 @@ batching, on one L4 with Llama 3.1 8B.
 | `gate.py` | Admission gate between the replay client and vLLM: `passthrough` (continuous) or `static` (batches of up to B) |
 | `benchmark.py` | One sweep = one configuration across rates; finds capacity under the SLO; saves every request |
 | `report.py` | Capacity, cost at capacity (mean ± sd over repeats), bootstrap 95% CIs for each p99 |
+| `plots.py` | Figures and `figures/trials.csv` from saved trial files (needs `matplotlib`) |
+| `RESULTS.md` | **The results write-up**, with figures in `figures/` |
 | `hf_server.py` | Hugging Face Transformers baseline: a real static-batching server with the same streamed API as vLLM |
 | `mock_vllm.py` | Simulated vLLM for testing without a GPU |
 | `test_contbatching.py` | Tests: gate semantics, early-stop rule, schedule rescaling, replay equivalence, HF engine and API |

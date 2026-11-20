@@ -263,8 +263,11 @@ def markdown(data):
                 lines.append(f"- Continuous vs {label}: {c['cost_saving_fraction']:.0%} lower cost per token, "
                              f"{c['capacity_ratio']:.1f}× capacity.")
             else:
-                lines.append(f"- Continuous vs {label}: at least {c['cost_saving_fraction_at_least']:.0%} "
-                             "lower cost per token (static failed at every tried rate).")
+                saving = c["cost_saving_fraction_at_least"]
+                # A lower bound is rounded down, never up.
+                lines.append(f"- Continuous vs {label}: at least {math.floor(saving * 100)}% lower cost per token, "
+                             f"at least {math.floor(10 / (1 - saving)) / 10:.1f}× cheaper "
+                             "(static failed at every tried rate).")
         lines.append("")
     return "\n".join(lines)
 
