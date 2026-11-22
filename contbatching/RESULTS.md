@@ -134,6 +134,22 @@ fifty. Going from 5 to 49 running chat requests (rate 0.5 to rate 4) raised the
 median time per token from 62 ms to 81 ms, while output tokens per second rose 7×
 (83 to 583). Continuous batching keeps the batch large; static batching cannot.
 
+## Compute and cost
+
+| | |
+| --- | --- |
+| GPU time for the kept runs | 22 sweeps, 7.1 hours of measurement on one L4, plus 1–2 minutes of model loading per sweep; setup, smoke tests and the pilot came on top |
+| Longest runs | Chat continuous, about 78 minutes per repeat (1,000 requests at each grid rate); agent continuous, about 21 minutes per repeat |
+| GPU memory (vLLM) | Model weights 15.0 GiB, KV cache fixed at 3.19 GiB (26,112 tokens), out of 21.8 GiB free on the L4 |
+| GPU memory (Hugging Face) | Not recorded; model weights take the same 15.0 GiB |
+| Credits spent | $12.29 of Sreya's $100 GCP education credits (November 1–22: VM, disk and network), $0 paid out of pocket |
+
+**Estimated serving cost** with continuous batching at capacity: $0.39 per million
+output tokens ($0.066 per 1,000 requests) for chat and $2.28 per million ($0.053
+per 1,000 requests) for agent traffic. Assumptions: one L4 at $0.71/hour, steady
+traffic at capacity, and the 2 s / 100 ms latency target; below capacity, the cost
+per token rises as the GPU sits partly idle.
+
 ## Checks
 
 - **The gate adds no measurable cost.** At chat rate 4, through the gate vs. direct
