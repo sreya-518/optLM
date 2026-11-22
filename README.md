@@ -57,10 +57,10 @@ and throughput normalization differ, so consult the methodology before comparing
 their tables. The Hugging Face baseline is a matched 200-chat-request full-load
 comparison, separate from full-workload SLO capacity measurements.
 
-Prefix caching currently has **two locally verified repeats** across both
-workloads, all five rates and both cache settings: **40 trials** with no request
-or metrics errors. Repeat 2 was run but remains excluded pending artifact
-verification. Earlier 2 GiB pilots are preserved below the latest shared-budget
+Prefix caching has **three locally verified repeats** across both workloads,
+all five rates and both cache settings: **60 trials / 60,060 requests** with no
+request or metrics errors. The final three-repeat means and sample standard
+deviations are reported in the workstream results. Earlier 2 GiB pilots are preserved below the latest shared-budget
 results in [RESULTS.md](prefixcaching/RESULTS.md).
 
 ## Running experiments

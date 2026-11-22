@@ -1,8 +1,8 @@
 # Prefix caching: completed rate grid and replay validation
 
-Validated 19 November 2026 UTC. One repeat on one NVIDIA L4 in `asia-southeast1-c`, vLLM 0.31.0, Llama 3.1 8B Instruct BF16, revision `0e9e39f249a16976918f6564b8830bc894c89659`, maximum context 8,192. All 20 server logs confirm exactly 26,112 KV tokens (3,422,552,064 bytes).
+Validated 22 November 2026 from three repeats measured 19–20 November 2026 UTC on one NVIDIA L4 in `asia-southeast1-c`, vLLM 0.31.0, Llama 3.1 8B Instruct BF16, revision `0e9e39f249a16976918f6564b8830bc894c89659`, maximum context 8,192. All 60 server logs confirm exactly 26,112 KV tokens (3,422,552,064 bytes).
 
-All 20 trials completed: chat and agent, rates 0.5/1/2/4/8, prefix caching off/on. Every trial has zero request errors and zero metrics errors. Raw files, logs, a checksum/protocol-checked report, CSV, audit JSON, and the offline validation script are backed up in the Git-ignored `prefixcaching/results/rates-kv26112-singapore-20261118/` directory.
+All 60 trials across repeats 0, 1 and 2 completed: chat and agent, rates 0.5/1/2/4/8, prefix caching off/on. Every trial has zero request errors and zero metrics errors. Raw files, logs, a checksum/protocol-checked report, CSV, audit JSON, and the offline validation script are backed up in the Git-ignored `prefixcaching/results/final-three-repeats-20261122/` directory. Per-rate hit-rate and duration tables below retain repeat 0 as examples; final three-repeat means and sample standard deviations are in [RESULTS.md](RESULTS.md).
 
 ## What the agent trace actually represents
 
@@ -12,7 +12,7 @@ The source is a recorded LangGraph Wikipedia-search agent answering HotpotQA que
 
 Validation rerendered all 1,002 agent prompts from their recorded message histories, retokenized all 2,002 workload prompts, and checked that the exported raw-session rows exactly equal the replay rows. Recorded answer lengths were recomputed in Llama tokens. No prompt was truncated or padded; every prompt plus recorded output fits the context limit. Maximum actual prompt-plus-output is 2,104 tokens for agent and 1,770 for chat: the 8,192-token setting is a limit, not an observed prompt length.
 
-Across all ten agent trials, all 8,020 dependent-step transitions preserve the prior response-completion time plus the recorded tool delay. All 20,020 replayed requests have the expected identifier, output length, and frozen initial arrival time; summaries recomputed from individual requests match the saved summaries exactly.
+Across all thirty agent trials, all 24,060 dependent-step transitions preserve the prior response-completion time plus the recorded tool delay. All 60,060 replayed requests have the expected identifier, output length, and frozen initial arrival time; summaries recomputed from individual requests match the saved summaries exactly.
 
 **Scope of this validation:** later prompts contain the original recorded assistant answers and search observations. They do not incorporate newly generated replay answers, and Wikipedia is not called again. This preserves recorded workload structure and prefix-reuse opportunity; it is not a live-agent correctness or answer-quality evaluation. Query/answer schema and output allowances varied during recording and remain documented in the raw session configurations; the trace is a bounded research-agent workload, not a representative sample of all agent applications.
 
@@ -57,13 +57,13 @@ The larger agent reuse opportunity is observed at low rates (~72.4% hits versus 
 
 The prefix-caching runner evaluates every rate in the frozen grid `{0.5, 1, 2, 4, 8}`. For each workload and cache setting, reported capacity is the highest tested rate with a complete, error-free trial satisfying both latency targets. There is no bisection, extrapolation, or early stop at the first failed rate. An empty passing set is reported as null, not zero capacity. Passing the largest grid rate would mean only that capacity is at least that tested rate.
 
-The code uses **p99 TTFT ≤2 s and p99 TPOT ≤100 ms**, whereas the question and abstract use strict `<`. No observed percentile equals either boundary, so strict inequalities give the same classifications for these 20 trials. This wording difference should still be reconciled in the final report.
+The code uses **p99 TTFT ≤2 s and p99 TPOT ≤100 ms**, whereas the question and abstract use strict `<`. No observed percentile equals either boundary, so strict inequalities give the same classifications for these 60 trials. This wording difference should still be reconciled in the final report.
 
 TTFT is measured from sending the local HTTP request until its first nonempty streamed text. It includes serving queue and prefill delay, but excludes separately logged client dispatch lateness. TPOT is the **per-request average** decode time: response duration after the first token divided by output-token count minus one. It is not the p99 of individual inter-token gaps. Streamed output usage must match the recorded output length.
 
 Each trial has 1,000 TTFT samples for chat, or 1,002 for agent. Chat has 973 TPOT samples because 27 single-token responses have undefined TPOT and are excluded; all 1,002 agent responses contribute TPOT. Quantiles interpolate at zero-based index `(n−1)×0.99` after sorting. Steps within each of the 200 agent sessions are dependent.
 
-Each cache configuration starts a fresh server and runs 20 sequential warm-up requests with output capped at 16 tokens. Startup and warm-up are excluded. Cache-on must successfully reset its prefix cache after warm-up. Both configurations use the same frozen prompts, output lengths, initial arrival schedules, and KV budget. All pairs in this one-repeat run execute off then on; order effects have not been estimated.
+Each cache configuration starts a fresh server and runs 20 sequential warm-up requests with output capped at 16 tokens. Startup and warm-up are excluded. Cache-on must successfully reset its prefix cache after warm-up. Both configurations use the same frozen prompts, output lengths, initial arrival schedules, and KV budget. Repeats 0 and 2 execute off then on; repeat 1 executes on then off. Order effects have not been separately estimated.
 
 ### Duration and overload handling
 
@@ -84,9 +84,9 @@ Trials replay the entire finite workload, not a fixed-duration steady-state inte
 
 Chat submissions are open loop. Agent initial sessions follow the open-loop frozen schedule; each later step waits for the preceding response plus the recorded tool delay. There is no client-side concurrency cap, adaptive load reduction, request retry, or intentional dropping. The HTTP client uses a 600 s operation/inactivity timeout; this is not a hard total trial deadline. A failed agent request stops its dependent steps. Errors, missing requests, missing metrics, or inconsistent counters invalidate the trial for capacity. Overload with successful completions is retained and fails capacity when its latency exceeds the targets. Preemptions are reported but do not independently invalidate a trial.
 
-These completed runs had zero request/metrics errors at every rate. Client dispatch lateness p99 was at most 13.0 ms across the 20 trials. Startup failures would leave partial output and a nonzero process exit; the queue proceeds to the next independent pair without retrying or overwriting the failed one. Every requested pair succeeded here.
+These completed runs had zero request/metrics errors at every rate. Client dispatch lateness p99 was at most 15.2 ms across the 60 trials. Startup failures would leave partial output and a nonzero process exit; the queue proceeds to the next independent pair without retrying or overwriting the failed one. Every requested pair succeeded here.
 
-### Observed grid capacity (one repeat)
+### Observed grid capacity (same result in all three repeats)
 
 | Workload | Cache off | Cache on | Interpretation |
 |---|---|---|---|
@@ -97,11 +97,11 @@ This establishes empirical **finite-trace grid capacity**, not a confidence-boun
 
 ## Tail uncertainty
 
-Only repeat 0 was run, as requested. There are no between-run error bars or measured confidence intervals. The existing reporting helper writes standard deviation zero for a single observation; this is a placeholder from the single-sample calculation, **not evidence of zero variability**.
+Repeats 0, 1 and 2 are now verified. [RESULTS.md](RESULTS.md) reports means and sample standard deviations across all three repeats; no confidence intervals have been estimated. The initial single-repeat report wrote standard deviation zero for a single observation; that placeholder was **not evidence of zero variability**.
 
 Roughly 1,000 observations put only about ten observations in the top 1%; 200 observations put about two there. Chat TPOT has only 973 observations, and the 1,002 agent steps are clustered within 200 dependent sessions. Burst-correlated queueing further weakens an IID interpretation. Treat near-boundary results such as 101.0 ms and 105.6 ms as provisional; do not pool different rates or cache settings to manufacture a larger p99 sample.
 
-To quantify uncertainty in a follow-up, repeat independent full trials with alternate cache order, report every repeat and its grid-selected capacity, and quantify within-trace sensitivity with session-cluster resampling for agents and contiguous time/block resampling for chat. Such conditional intervals would still not capture other dates, recordings, or hardware states. Longer sustained high-rate arrival windows require more distinct requests/sessions; merely draining a short burst or tiling identical requests changes neither sample independence nor the cache-reuse limitation. No additional repeats or load tests were launched for this audit.
+The completed runs now report every repeat and its grid-selected capacity with alternating cache order. Further uncertainty analysis can quantify within-trace sensitivity with session-cluster resampling for agents and contiguous time/block resampling for chat. Such conditional intervals would still not capture other dates, recordings, or hardware states. Longer sustained high-rate arrival windows require more distinct requests/sessions; merely draining a short burst or tiling identical requests changes neither sample independence nor the cache-reuse limitation. No additional repeats or load tests were launched for this audit.
 
 ## The proposed 200-request Hugging Face baseline
 
@@ -117,11 +117,11 @@ Keep the matched-subset engine comparison separate from full-workload vLLM capac
 - [Replay semantics](../traffic/replay.py): `replay`, `completion`.
 - [Benchmark and capacity implementation](benchmark.py): `summarize_trial`, `measure`, `run`, `report`.
 - [Dataset provenance](../traffic/DATASETS.md) and [recording-model clarification](../traffic/README.md).
-- Raw audit: `results/rates-kv26112-singapore-20261118/validation.json`; per-trial metrics: `trial-summary.csv`; grid summary: `report.json`.
+- Final raw audit: `results/final-three-repeats-20261122/validation.json`; per-trial metrics: `trial-summary.csv`; grid summary: `verified-report-three-repeats.json`.
 
 From the repository root, with the locally cached pinned tokenizer and restored result archive:
 
 ```bash
 PYTHONPATH=. traffic/.venv/bin/python \
-  prefixcaching/results/rates-kv26112-singapore-20261118/validate_results.py
+  prefixcaching/results/final-three-repeats-20261122/validate_results.py
 ```
