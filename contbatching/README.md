@@ -16,6 +16,7 @@ batching, on one L4 with Llama 3.1 8B.
 | `hf_server.py` | Hugging Face Transformers baseline: a real static-batching server with the same streamed API as vLLM |
 | `mock_vllm.py` | Simulated vLLM for testing without a GPU |
 | `test_contbatching.py` | Tests: gate semantics, early-stop rule, schedule rescaling, replay equivalence, HF engine and API |
+| [POC_Cont_Batching.ipynb](POC_Cont_Batching.ipynb) | Earlier Qwen static/continuous batching proof of concept; separate from the shared Llama experiments |
 
 ## Design, and how it answers the abstract feedback
 

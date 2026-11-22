@@ -1,6 +1,117 @@
 # Prefix-caching results
 
-## Pilot setup
+## Latest shared-budget rate grid — two verified repeats
+
+Updated 20 November 2026. **Repeats 0 and 1 are complete and verified** across both workloads, all five rates, and both cache settings: **40 trials / 40,040 requests**, with zero request or metrics errors. Repeat 2 was launched and its disk is preserved in the final snapshot, but its raw results have not been downloaded and verified; it is excluded from every table below. These are two-repeat results, not the planned final three-repeat aggregate.
+
+### Setup
+
+| Parameter | Value |
+| --- | --- |
+| Measurement date | 19 November 2026 UTC; repeats 0 and 1 |
+| Hardware | GCP g2-standard-8, one NVIDIA L4, Singapore (`asia-southeast1-c`); 23,034 MiB; driver 580.178.04 |
+| Server / model | vLLM 0.31.0; Llama 3.1 8B Instruct, BF16; revision `0e9e39f249a16976918f6564b8830bc894c89659` |
+| Context / fixed KV budget | 8,192-token context; **26,112 KV tokens = 3,422,552,064 bytes (3.1875 GiB)**; verified in startup logs |
+| Chat workload | 1,000 independent requests per trial; rates 0.5, 1, 2, 4, 8 requests/s |
+| Agent workload | 200 complete sessions / 1,002 model requests per trial; rates 0.5, 1, 2, 4, 8 session starts/s |
+| Scheduling | Same frozen BurstGPT arrivals in each pair; agent steps wait for the previous response and recorded tool delay |
+| Cache protocol | Fresh server per configuration; 20 warm-up requests excluded; cache-on reset after warm-up; repeat 0 off→on, repeat 1 on→off |
+| Other optimizations | Continuous batching and PagedAttention enabled; speculative decoding disabled |
+| Cost normalization | $0.71/hour, the team GPU-price convention; **not actual Singapore VM billing** |
+| Targets | p99 TTFT ≤2 s and p99 per-request average TPOT ≤100 ms; strict `<` gives identical verdicts for these trials |
+
+### Capacity and cost at capacity
+
+Capacity is the highest **tested** rate that passes both targets with complete, error-free results. Every grid rate was tested; there is no bisection or extrapolation. Capacity is selected separately for each repeat. Throughput includes arrival ramp-up and response drain; cost is calculated from that measured throughput.
+
+Values after `±` are the **sample standard deviation across two repeats**, not confidence intervals. No request-level pooling is used to decide whether a trial passes.
+
+| Workload | Cache | Capacity, repeat 0 / 1 | Output tokens/s at capacity, mean ± SD | $/million output tokens, mean ± SD |
+| --- | --- | --- | ---: | ---: |
+| Chat | Off | 2 / 2 | 316.380 ± 0.053 | 0.623371 ± 0.000105 |
+| Chat | On | 2 / 2 | 316.625 ± 0.052 | 0.622890 ± 0.000102 |
+| Agent | Off | No passing tested rate in either repeat | — | — |
+| Agent | On | 0.5 / 0.5 | 56.230 ± 0.011 | 3.507419 ± 0.000664 |
+
+Capacity units are requests/s for chat and session starts/s for agent. Agent cache-off failing at 0.5 does **not** mean zero capacity: lower rates have not been measured. Since its capacity is unknown, an agent capacity ratio and cost saving at SLO-passing capacity cannot be calculated.
+
+### Latency across the full rate grid
+
+Each value is the mean ± sample SD of the two **per-trial p99 values**. The pass count is computed from the original individual-trial verdicts, not from the displayed averages. TTFT has 1,000 samples per chat trial and 1,002 per agent trial; TPOT has 973 chat samples (27 one-token outputs are excluded) and 1,002 agent samples.
+
+| Workload | Offered rate | Cache | p99 TTFT (s), mean ± SD | p99 TPOT (ms), mean ± SD | Passing repeats |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Chat | 0.5 | Off | 0.441 ± 0.021 | 65.9 ± 0.3 | 2/2 |
+| Chat | 0.5 | On | 0.383 ± 0.017 | 65.3 ± 0.2 | 2/2 |
+| Chat | 1 | Off | 0.435 ± 0.013 | 74.2 ± 0.3 | 2/2 |
+| Chat | 1 | On | 0.416 ± 0.007 | 72.5 ± 0.2 | 2/2 |
+| Chat | 2 | Off | 0.486 ± 0.020 | 84.3 ± 0.7 | 2/2 |
+| Chat | 2 | On | 0.442 ± 0.004 | 80.2 ± 0.2 | 2/2 |
+| Chat | 4 | Off | 8.155 ± 1.331 | 206.6 ± 27.2 | 0/2 |
+| Chat | 4 | On | 0.474 ± 0.009 | 101.9 ± 1.4 | 0/2 |
+| Chat | 8 | Off | 92.641 ± 4.548 | 286.9 ± 7.4 | 0/2 |
+| Chat | 8 | On | 59.310 ± 4.920 | 411.6 ± 2.6 | 0/2 |
+| Agent | 0.5 | Off | 1.528 ± 0.026 | 180.8 ± 3.3 | 0/2 |
+| Agent | 0.5 | On | 0.377 ± 0.016 | 79.8 ± 1.4 | 2/2 |
+| Agent | 1 | Off | 7.739 ± 1.096 | 391.3 ± 11.6 | 0/2 |
+| Agent | 1 | On | 0.480 ± 0.002 | 107.1 ± 2.1 | 0/2 |
+| Agent | 2 | Off | 20.066 ± 0.610 | 416.4 ± 24.1 | 0/2 |
+| Agent | 2 | On | 10.005 ± 1.287 | 383.6 ± 15.0 | 0/2 |
+| Agent | 4 | Off | 28.597 ± 0.862 | 469.4 ± 18.4 | 0/2 |
+| Agent | 4 | On | 20.086 ± 0.670 | 420.7 ± 0.1 | 0/2 |
+| Agent | 8 | Off | 31.155 ± 0.854 | 462.9 ± 14.2 | 0/2 |
+| Agent | 8 | On | 25.331 ± 1.045 | 452.1 ± 9.2 | 0/2 |
+
+### Prefix reuse under load
+
+The rates below are token-weighted vLLM counter deltas during the measured portion of each cache-on trial, excluding warm-up. Displayed SD is in percentage points. Cache-off counters have no meaningful query denominator. These are per-trial aggregate hit rates, not a distribution of per-request cache hits.
+
+| Offered rate | Chat cache-on hit rate, mean ± SD | Agent cache-on hit rate, mean ± SD |
+| ---: | ---: | ---: |
+| 0.5 | 33.00 ± 0.00% | 72.44 ± 0.00% |
+| 1 | 32.94 ± 0.00% | 72.44 ± 0.01% |
+| 2 | 32.96 ± 0.00% | 36.07 ± 2.00% |
+| 4 | 32.88 ± 0.00% | 23.36 ± 0.02% |
+| 8 | 32.49 ± 0.02% | 20.41 ± 0.06% |
+
+### Interpretation
+
+- **Chat:** both cache settings pass through 2 requests/s and fail at 4 and 8 in both repeats. Caching reduces latency and pressure at 4 requests/s, but cache-on still narrowly exceeds the 100 ms TPOT target. The measured cost difference at the shared grid capacity is under 0.1%; these runs do not demonstrate a material chat capacity gain.
+- **Agent:** cache-on passes at 0.5 sessions/s in both repeats, while cache-off fails there. At 1 session/s, cache-on improves TTFT substantially but still fails TPOT. Extra lower-rate cache-off trials are needed before quantifying its capacity or relative capacity gain.
+- **Reuse:** low-rate agent cache hits are about 72.4%, versus about 33% for chat. Agent hits fall at higher offered load; growing recorded history is a reuse opportunity, not a guarantee that cached prefixes remain available under pressure.
+- **Workload differences:** agent prompts average 634 tokens with 23-token outputs, versus chat 107-token prompts and 168-token outputs. An agent session averages 5.01 requests. Equal numeric chat and agent rates therefore represent different offered loads and prefill/decode mixes.
+
+### Validation and limits
+
+All 40 trials have matching protocol identities, the exact shared KV budget, complete request counts, no request/metrics errors, and summaries recomputed from saved request timings. Repeats 0 and 1 use opposite cache order. The frozen data is **Llama-recorded and Llama-replayed**, not the Qwen recording proposed in the older abstract. Each replayed step uses the recorded history rather than newly generated replay answers.
+
+Arrival windows span 125–2,000 s for chat and 25–400 s for agent, followed by response drain. Capacity here is empirical finite-trace grid capacity, not a confidence-bounded sustainable maximum. Roughly 1,000 requests leave only about ten observations in the top 1%; agent steps are dependent within 200 sessions. Two repeats provide descriptive variation, not a robust estimate of tail uncertainty. Borderline thresholds remain provisional.
+
+The detailed token-length, shared-prefix, replay-dependency, and methodology audit is in [VALIDATION.md](VALIDATION.md). Its original numerical trial audit covers repeat 0; the two-repeat checks for this results update are saved separately below. The Hugging Face 200-request baseline has not been verified and is not included in this comparison.
+
+### Provenance and pending work
+
+| Artifact / task | Location / status |
+| --- | --- |
+| Protocol ID, both verified repeats | `2685c5b716d2004fd3eb604960cf375aabaf6a855de1290286490edfa454b69a` |
+| Frozen bundle ID | `0f0d868b26c7c5a1c5aebc73dcf68bb5ba78fbcdd3af8fb01fde3b40e82a43da` |
+| Local backup, repeats 0 and 1 | `prefixcaching/results/repeats12-singapore-20261119/saved-results.tar.gz` |
+| Two-repeat machine-readable report | `prefixcaching/results/repeats12-singapore-20261119/verified-report-two-repeats.json` |
+| Latest benchmark snapshot | `optlm-prefix-repeats-20261120`, READY, project `coms-4995-514220` |
+| Repeat 2 | Run was launched; artifacts remain on the snapshotted disk, awaiting download and verification. Excluded from current aggregates. |
+| Final three-repeat mean / SD | Pending repeat-2 verification |
+| Agent cache-off capacity below 0.5 sessions/s | Unmeasured |
+| Combined optimization / Hugging Face comparisons | Not included |
+
+Raw results are Git-ignored. No additional inference trials were launched to prepare this write-up.
+
+---
+
+## Earlier 2 GiB pilot write-up — preserved
+
+The original 16 November pilot write-up is retained below. Its $10/hour assumption, 2 GiB budget, and pending-work entries describe that earlier experiment; the shared-budget results above supersede those status entries.
+
+### Pilot setup
 
 | Parameter | Value |
 | --- | --- |
@@ -15,7 +126,7 @@
 | Cost assumption | $10/hour, as entered for these pilots |
 | Latency targets | p99 TTFT ≤2 s; p99 per-request average TPOT ≤100 ms |
 
-## Measured results
+### Measured results
 
 | Workload | Prefix cache | p99 TTFT (s) | p99 TPOT (ms) | Output tokens/s | $/million output tokens | Meets targets |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -41,7 +152,7 @@ about 26 times lower. Cache-off exhausted its KV budget and had 15 preemptions.
 Chat throughput was nearly identical between configurations. These pilots do
 not isolate the contributions of prefix reuse, memory pressure and queueing.
 
-## Limits and next measurements
+### Limits and next measurements
 
 | Item | Status |
 | --- | --- |
@@ -52,7 +163,7 @@ not isolate the contributions of prefix reuse, memory pressure and queueing.
 | Hardware memory interpretation | Results apply to the selected 2 GiB KV budget |
 | Combined optimization comparisons | Pending integration with the other workstreams |
 
-## Provenance
+### Provenance
 
 | Artifact | Identifier |
 | --- | --- |
