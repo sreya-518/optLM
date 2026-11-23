@@ -33,7 +33,7 @@ Values after `±` are the **sample standard deviation across three repeats**, no
 | Agent | Off | No passing tested rate in any repeat | — | — |
 | Agent | On | 0.5 / 0.5 / 0.5 | 56.232 ± 0.008 | 3.507286 ± 0.000523 |
 
-Capacity units are requests/s for chat and session starts/s for agent. Agent cache-off failing at 0.5 does **not** mean zero capacity: lower rates have not been measured. Since its capacity is unknown, an agent capacity ratio and cost saving at SLO-passing capacity cannot be calculated.
+Capacity units are requests/s for chat and session starts/s for agent. The table above covers the original three-repeat grid (0.5–8). Agent cache-off failing at 0.5 does **not** mean zero capacity. A supplementary trial at 0.25 also fails TPOT (below); lower rates remain unmeasured. Since its passing capacity is unknown, an agent capacity ratio and cost saving at SLO-passing capacity cannot be calculated.
 
 ### Latency across the full rate grid
 
@@ -77,9 +77,27 @@ The rates below are token-weighted vLLM counter deltas during the measured porti
 ### Interpretation
 
 - **Chat:** both cache settings pass through 2 requests/s and fail at 4 and 8 in all three repeats. Caching reduces latency and pressure at 4 requests/s, but cache-on still narrowly exceeds the 100 ms TPOT target. The measured cost difference at the shared grid capacity is under 0.1%; these runs do not demonstrate a material chat capacity gain.
-- **Agent:** cache-on passes at 0.5 sessions/s in all three repeats, while cache-off fails there. At 1 session/s, cache-on improves TTFT substantially but still fails TPOT. Extra lower-rate cache-off trials are needed before quantifying its capacity or relative capacity gain.
+- **Agent:** cache-on passes at 0.5 sessions/s in all three repeats, while cache-off fails there. At 1 session/s, cache-on improves TTFT substantially but still fails TPOT. A supplementary cache-off test at 0.25 also fails TPOT; no passing cache-off capacity has yet been measured.
 - **Reuse:** low-rate agent cache hits are about 72.4%, versus about 33% for chat. Agent hits fall at higher offered load; growing recorded history is a reuse opportunity, not a guarantee that cached prefixes remain available under pressure.
 - **Workload differences:** agent prompts average 634 tokens with 23-token outputs, versus chat 107-token prompts and 168-token outputs. An agent session averages 5.01 requests. Equal numeric chat and agent rates therefore represent different offered loads and prefill/decode mixes.
+
+### Supplementary agent cache-off test at 0.25 sessions/s
+
+Measured 22–23 November 2026 UTC, **one trial**. This is separate from the three-repeat grid above; it is not pooled into that grid's means or standard deviations. The original prefix-caching `server_command`, `server` and `measure` helpers were reused, with the same model, software, context, warm-up and **3,422,552,064-byte KV budget**. The entire frozen 1.0-session/s schedule was divided by 0.25, preserving the arrival gaps across all 200 sessions / 1,002 requests. Last initial arrival: 800 s; measured duration: 806.9 s.
+
+| Measurement | Cache off, 0.25 sessions/s | Target / status |
+| --- | ---: | --- |
+| p99 TTFT | 0.889 s | ≤2 s — passes |
+| p99 TPOT | 119.4 ms | ≤100 ms — fails |
+| Output tokens/s | 28.61 | Measured over the full replay and drain |
+| $/million output tokens | 6.893 | Team $0.71/hour normalization; not SLO-passing capacity cost |
+| Completed requests | 1,002 / 1,002 | Zero request or metrics errors |
+| KV preemptions | 0 | None observed |
+| Sampled peak KV use | 26.6% | Fixed shared budget |
+
+**Verdict: fails the joint SLO because of TPOT.** A slow offered session rate does not by itself establish a passing tail latency. No other supplementary rates or cache-on trials were launched. Validation checked every recorded output length and all 802 dependent-step transitions against the rescaled frozen schedule, and recomputed the saved summary. With only one trial, no between-run uncertainty is estimated for this point.
+
+Artifacts: `prefixcaching/results/agent-off-r025-20261122/results.tar.gz`, `verified-summary.json`, `validate_trial.py` and `run_agent_off.py` (Git-ignored). The VM was stopped after retrieval and removed, retaining the benchmark disk.
 
 ### Validation and limits
 
@@ -101,7 +119,7 @@ The detailed token-length, shared-prefix, replay-dependency, and methodology aud
 | Latest benchmark snapshot | `optlm-prefix-repeats-20261120`, READY, project `coms-4995-514220` |
 | Repeat 2 | Recovered and verified; all 20 trials complete with no request or metrics errors. Included in current aggregates. |
 | Final three-repeat mean / SD | Complete |
-| Agent cache-off capacity below 0.5 sessions/s | Unmeasured |
+| Agent cache-off below the original grid | 0.25 sessions/s tested once: fails TPOT at 119.4 ms. Passing capacity below 0.25 remains unmeasured. |
 | Combined optimization / Hugging Face comparisons | Not included |
 
 Raw results are Git-ignored. No additional inference trials were launched to prepare this write-up.
