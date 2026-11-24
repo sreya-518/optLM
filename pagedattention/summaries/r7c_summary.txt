@@ -1,0 +1,18 @@
+# r7c (chat), Nov 24 2026, L4 us-east1-b, vLLM 0.31.0, Llama 3.1 8B BF16, prefix caching ON for all configs,
+# 3 repeats per rate on different windows of shared-v1, pooled p99 + 95% bootstrap CI, cut-off 120 s after last arrival.
+TS chat n 1000 prompt p50 62 p90 255 p99 551 max 828 | out p50 105 p90 414 p99 733 max 1246
+TS agent sess 200 steps 1002 steps/sess p50 5 p90 8 p99 8 max 8
+TS agent prompt p50 588 p90 1274 p99 1800 max 2008 | out p50 18 p90 29 p99 104 max 147
+TS agent tool_s p50 0 p90 0 p99 1 max 0.69 | step0 shared p50 114 p90 116 p99 119 max 119
+TS agent prevshare p10 0.36 p50 0.68 p90 0.84 | extends 1.00 | hit_ub 0.702
+CFG paged chat cap 2.00 cons 2.00 tok/s 301.9 $M 0.65 $1k 0.110
+  R 0.5 rr 0.45 n 300 err 0 ok 1 okci 1 reps 3/3 ttft 0.18/0.30/0.38 [0.32,0.41] tpot 0.062/0.063/0.065 [0.064,0.069] kv 0.11 run 11 pre 0 hit 0.36
+  R 1.0 rr 0.89 n 360 err 0 ok 1 okci 1 reps 3/3 ttft 0.19/0.32/0.41 [0.34,0.45] tpot 0.064/0.068/0.070 [0.069,0.073] kv 0.18 run 19 pre 0 hit 0.35
+  R 2.0 rr 1.80 n 720 err 0 ok 1 okci 1 reps 3/3 ttft 0.21/0.35/0.45 [0.39,0.60] tpot 0.071/0.075/0.078 [0.077,0.083] kv 0.33 run 31 pre 0 hit 0.33
+  R 4.0 rr 3.87 n 1440 err 0 ok 0 okci 0 reps 2/3 ttft 0.24/0.39/0.46 [0.45,0.50] tpot 0.080/0.096/0.102 [0.099,0.108] kv 0.69 run 67 pre 0 hit 0.33
+  R 6.0 rr 6.02 n 2160 err 0 ok 0 okci 0 reps 0/3 ttft 0.35/24.93/31.07 [30.78,31.24] tpot 0.104/0.177/0.351 [0.294,0.447] kv 1.00 run 129 pre 330 hit 0.33
+  R 8.0 rr 7.91 n 2880 err 0 ok 0 okci 0 reps 0/3 ttft 16.52/54.59/57.81 [57.57,58.16] tpot 0.117/0.195/0.364 [0.317,0.417] kv 1.00 run 124 pre 756 hit 0.33
+CFG static-emulated chat cap 0.06 cons 0.06 tok/s 9.9 $M 19.83 $1k 3.274
+  R 0.0625 rr 0.06 n 120 err 0 ok 1 okci 1 reps 3/3 ttft 0.14/0.23/0.47 [0.23,0.94] tpot 0.061/0.061/0.063 [0.061,0.071] kv 0.04 run 3 pre 0 hit 0.41
+  R 0.125 rr 0.12 n 120 err 0 ok 0 okci 0 reps 1/3 ttft 0.15/2.94/11.32 [3.51,13.48] tpot 0.061/0.061/0.062 [0.061,0.071] kv 0.04 run 3 pre 0 hit 0.41
+  R 0.25 rr 0.24 n 120 err 0 ok 0 okci 0 reps 0/3 ttft 0.20/18.79/29.93 [18.89,34.69] tpot 0.061/0.062/0.063 [0.062,0.072] kv 0.04 run 3 pre 0 hit 0.41
