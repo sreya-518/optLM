@@ -14,7 +14,8 @@ Measures how much PagedAttention's memory savings are worth in dollars on an L4,
 | `gcp/create.sh` | Creates the L4 VM on GCP (project `coms4995-optlm`). |
 | `gcp/startup.sh` | Runs on the VM: installs vLLM, waits for the run bundle, runs the experiments (or the bundle's `plan.sh`), uploads results to GCS, powers off. |
 | `gcp/plan_r6.sh` | Follow-up plan used for run r6: low-rate search for agent and static chat, plus block size. |
-| `RESULTS.md` | Results for runs r5 and r6 (and the r3 pilot). |
+| `gcp/plan_r7c.sh`, `gcp/plan_r7a.sh` | Run r7 (after the proposal feedback): trace statistics, then chat and agent paged vs static with prefix caching on, 3 repeats per rate, pooled p99 with bootstrap CIs. |
+| `RESULTS.md`, `summaries/` | Results for run r7 (current), runs r5 and r6, and the r3 pilot; per-rate summaries for r7. |
 
 Data: copy `chat.jsonl`, `agent.jsonl` and `arrivals.json` from `traffic/data/shared-v1` (prefixcaching branch) into `data/`.
 - `data/chat.jsonl`: `{"prompt", "out_len", ...}`, 1000 LMSYS requests, already rendered with the Llama chat template
@@ -29,8 +30,11 @@ The model is `unsloth/Llama-3.1-8B-Instruct`, an ungated re-upload of `meta-llam
 2. **`paged-vs-static`**: capacity and $/M output tokens for normal vLLM vs. vLLM capped at that reservation-based concurrency, with prefix caching off and kernels unchanged. Run once per workload.
 3. **`agent-concurrency`**: closed-loop agent sessions at 1, 2, 4, 8, 16 concurrent, prefix caching on. Finds where the prefix-cache hit rate collapses (H2).
 4. **`block-size`**: paged config at block sizes 16 and 32 (8 if the attention backend allows it; unsupported sizes are logged, not fatal).
+5. **`trace-stats`**: no GPU. Prompt and output lengths of the bundle with the model's tokenizer, how much of each agent step repeats the previous step, the system prompt shared across sessions, and an upper bound on the prefix-cache hit rate.
 
 Capacity = highest rate (default 0.5 to 8 per second, or `--rates`, plus one bisection step) where p99 time to first token ≤ 2 s and p99 time per output token ≤ 100 ms. With `--arrivals`, each trial replays the first n requests (chat) or sessions (agent) of the shared bundle on its frozen arrival schedule; rates without their own schedule are rescaled from the 1.0 schedule. `--trial-seconds 120` makes every trial cover at least about 2 minutes of arrivals. The prefix cache is reset before each trial. `--configs` limits `paged-vs-static` to one config, and `--kv-tokens` fixes the KV budget so the static cap doesn't drift between launches.
+
+Repeated grid mode (used for r7): `--repeats 3` runs every rate 3 times, each on a different window of the bundle, and decides on the pooled samples (p99 over all repeats, with 95% bootstrap CIs; the row also reports p95, single-repeat passes and a conservative capacity whose CI upper bounds meet the SLO). `--deadline-extra 120` cuts a trial off 120 s after its last arrival and counts unfinished requests as errors. `--stop-after-fails 2` stops a config after two consecutive failing rates. `--prefix-caching` turns prefix caching on for every config.
 
 ## Running on GCP
 
@@ -44,7 +48,7 @@ gsutil cp gcp/startup.sh gcp/create.sh gs://coms4995-optlm-runs/
 
 # launch a run (standard first, then spot, across 17 L4 zones). The VM installs vLLM and
 # downloads the model, then waits up to 45 min for this run's bundle.
-gsutil cat gs://coms4995-optlm-runs/create.sh | bash -s r7
+gsutil cat gs://coms4995-optlm-runs/create.sh | bash -s r7 pa-l4 4    # RUN, VM name, hard cap in hours
 
 # bundle = code + data (+ optional plan.sh that replaces the default experiment sequence)
 mkdir -p build/pa_bench/data && cp *.py build/pa_bench/ && cp <shared-v1>/{chat.jsonl,agent.jsonl,arrivals.json} build/pa_bench/data/
