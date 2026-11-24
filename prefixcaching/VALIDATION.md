@@ -93,7 +93,7 @@ These completed runs had zero request/metrics errors at every rate. Client dispa
 | Chat | 2 requests/s | 2 requests/s | Both fail at 4; on is borderline there at 101.0 ms TPOT. Intermediate rates untested. |
 | Agent | No passing tested rate | 0.5 sessions/s | Off already fails at 0.5; its actual capacity below 0.5 is unmeasured. On fails at 1 (105.6 ms TPOT). |
 
-This establishes empirical **finite-trace grid capacity**, not a confidence-bounded maximum sustainable service rate. No agent capacity-ratio or cost-at-capacity saving can be computed while the cache-off passing rate is unmeasured. Costs use the team normalization $0.71/hour, not actual Singapore VM billing. Output throughput divides completed output tokens by the full measured wall time, including ramp and drain; this differs from the offered-rate cost normalization used in some other workstreams.
+This establishes empirical **finite-trace grid capacity**, not a confidence-bounded maximum sustainable service rate. A subsequent full-workload cache-off trial at 0.25 sessions/s also failed TPOT (119.4 ms; TTFT 0.889 s); see [RESULTS.md](RESULTS.md). No agent capacity-ratio or cost-at-capacity saving can be computed while the cache-off passing rate is unmeasured. Costs use the team normalization $0.71/hour, not actual Singapore VM billing. Output throughput divides completed output tokens by the full measured wall time, including ramp and drain; this differs from the offered-rate cost normalization used in some other workstreams.
 
 ## Tail uncertainty
 
