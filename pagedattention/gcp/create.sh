@@ -1,10 +1,13 @@
 #!/bin/bash
 # Create the L4 VM for one pa_bench run. Tries standard then spot, us-central1 first, then other L4 regions.
-# No external IP (Columbia org policy); egress via a per-region Cloud NAT. Hard cap: VM auto-deleted after 3h.
+# No external IP (Columbia org policy); egress via a per-region Cloud NAT. Hard cap: VM auto-deleted after HOURS (default 3).
+# Usage: create.sh RUN [VM_NAME] [HOURS]
 RUN=${1:-r1}
+NAME=${2:-pa-l4}
+HOURS=${3:-3}
 gsutil -q cp gs://coms4995-optlm-runs/startup.sh /tmp/startup.sh
-if gcloud compute instances list --filter=name=pa-l4 --format="value(name)" | grep -q pa-l4; then
-  echo "pa-l4 already exists"; gcloud compute instances list; exit 0; fi
+if gcloud compute instances list --filter=name=$NAME --format="value(name)" | grep -qx $NAME; then
+  echo "$NAME already exists"; gcloud compute instances list; exit 0; fi
 ZONES="us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b us-west4-a us-west4-c europe-west4-a europe-west4-b europe-west4-c europe-west1-b europe-west1-c"
 for PROV in STANDARD SPOT; do
   for Z in $ZONES; do
@@ -15,9 +18,9 @@ for PROV in STANDARD SPOT; do
       gcloud compute networks subnets update default --region=$R --enable-private-ip-google-access -q >/dev/null
     fi
     echo ">>> trying $PROV in $Z"
-    if gcloud compute instances create pa-l4 --zone=$Z --machine-type=g2-standard-8 --no-address \
+    if gcloud compute instances create $NAME --zone=$Z --machine-type=g2-standard-8 --no-address \
       --image-project=deeplearning-platform-release --image-family=common-cu129-ubuntu-2204-nvidia-580 \
-      --boot-disk-size=150GB --provisioning-model=$PROV --instance-termination-action=DELETE --max-run-duration=3h \
+      --boot-disk-size=150GB --provisioning-model=$PROV --instance-termination-action=DELETE --max-run-duration=${HOURS}h \
       --maintenance-policy=TERMINATE --scopes=storage-rw \
       --metadata=bucket=coms4995-optlm-runs,run_id=$RUN,model=unsloth/Llama-3.1-8B-Instruct \
       --metadata-from-file=startup-script=/tmp/startup.sh 2>/tmp/err.txt; then
