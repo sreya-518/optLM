@@ -156,6 +156,8 @@ case "$1" in
       mkdir -p "$SD/results"
       "${GCLOUD[@]}" compute scp --recurse "$VM":~/sd_bench/results/"$RUN" "$SD/results/" "${SSH_ARGS[@]}"
       "${GCLOUD[@]}" compute scp "$VM":~/sd_bench/results/*.log "$SD/results/$RUN/" "${SSH_ARGS[@]}" || true
+      # provenance from vm_setup.sh (pip freeze incl. vllm==0.31.0, nvidia-smi)
+      "${GCLOUD[@]}" compute scp "$VM":~/sd_bench/results/{server-environment,gpu}.txt "$SD/results/$RUN/" "${SSH_ARGS[@]}" || true
     else
       # sd-r1 flat layout
       mkdir -p "$SD/results/$RUN"
