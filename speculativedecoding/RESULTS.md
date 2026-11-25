@@ -1,6 +1,22 @@
 # Speculative decoding results
 
-## Run sd-r1: n-gram vs. off, and draft-fit (Nov 17, 2026)
+## Run sd-r1: n-gram vs. off, and draft-fit (Nov 17, 2026) — PILOT
+
+> **Pilot run, not comparable with the team's capacity results.** sd-r1 predates the shared
+> capacity rule: 1 repeat, ~60-request chat / ~30-session agent trials (p99 of 60 requests is
+> close to the single slowest request), no midpoint steps, no bootstrap intervals, and agent
+> rates stopped at 0.5 sessions/s.
+>
+> | Still valid | Pilot only (do not compare across workstreams) |
+> |---|---|
+> | Draft-fit: the 1B draft does not fit in the shared 26,112-token KV budget; 10,496 tokens with all remaining memory | Capacities (chat 4 vs. 2 req/s; agent ≥ 0.5 sessions/s) |
+> | N-gram acceptance (~33% chat, ~56–59% agent) and tokens per step | $/M output tokens and $/1k requests |
+> | Direction: n-gram slower on chat and faster on agent at every rate tested | The n-gram chat failure at 4 req/s (102 ms vs. the 100 ms target) |
+> | Spec-off chat reproducing the PagedAttention r5 paged chat result | |
+> | Greedy-match rates (sequential, unaffected by trial size); divergence still unexplained | |
+>
+> Run sd-r2 measures the 1B draft vs. spec off with the team checklist rule: rates 0.5–8 (incl. 6),
+> 3 repeats, stop at the first rate failing both configs (see `vm/plan_sd_r2.sh`).
 
 **Setup**
 
