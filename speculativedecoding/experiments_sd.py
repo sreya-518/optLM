@@ -42,8 +42,8 @@ Push with export_logs.py (copies everything except outputs.jsonl, checks no text
 
 Reuses Mikul's client.py, server.py, experiments.py (unchanged copies in this folder).
 KV: configs without a draft model use the team's fixed 26,112-token budget; draft-model configs
-can't fit in it on the L4 (sd-r1 draft-fit), so by default they get all remaining memory
-(--kv-mode auto). Output length is fixed per request (max_tokens + min_tokens + ignore_eos),
+can't fit in it on the L4 (sd-r1 draft-fit), so by default (--kv-mode auto) they get a fixed
+10,496 tokens (KV_BYTES_DRAFT, what sd-r1 draft-fit got with all remaining memory). Output length is fixed per request (max_tokens + min_tokens + ignore_eos),
 temperature 0. TPOT uses the server's generated-token count (one streamed chunk can hold
 several tokens under speculation).
 """
@@ -62,6 +62,10 @@ from server import VLLMServer, parse_kv_tokens  # noqa: E402
 
 GPU_PRICE = {"L4": 0.71, "A100-40GB": 3.67}
 KV_BYTES_SHARED = 3_422_552_064  # 26,112 BF16 Llama 3.1 8B tokens; same as pagedattention r5/r6 and prefixcaching
+# Draft-model configs: fixed 10,496 tokens x 160 KiB (8B 128 KiB + 1B draft 32 KiB per token), the size
+# sd-r1 draft-fit got with all remaining memory. Fixed rather than profiled: on a fresh VM (no compile
+# cache) vLLM's profile left only 0.79 GiB, under one 8k request, and it could vary across repeats.
+KV_BYTES_DRAFT = 1_719_664_640
 DRAFT = "unsloth/Llama-3.2-1B-Instruct"  # ungated re-upload of meta-llama/Llama-3.2-1B-Instruct
 SLO_TTFT, SLO_TPOT = 2.0, 0.100
 LOGPROBS = 2  # top-k logprobs requested per output token; set to 0 by the preflight if unsupported
@@ -352,6 +356,8 @@ def drop_unfinished(rep_dir):
 def kv_bytes_for(args, config):
     if args.kv_mode == "shared" or (args.kv_mode == "auto" and not has_draft_model(config)):
         return KV_BYTES_SHARED
+    if args.kv_mode == "auto":
+        return KV_BYTES_DRAFT  # draft model: can't fit the shared budget; fixed 10,496 tokens
     return None  # max-free: vLLM sizes the KV cache from --gpu-memory-utilization
 
 

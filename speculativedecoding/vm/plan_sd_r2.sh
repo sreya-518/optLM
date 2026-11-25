@@ -7,7 +7,7 @@
 #   stop going up at the first rate that fails BOTH configs; whole workload per trial;
 #   prefix cache reset before every trial; /metrics scraped before and after every trial;
 #   output text + top-2 logprobs saved only at 0.5 (greedy-match), in outputs.jsonl (local only).
-#   s1  spec on, 1B draft (all remaining memory, ~10,496 KV tokens; can't fit the shared budget)
+#   s1  spec on, 1B draft (fixed 10,496 KV tokens; can't fit the shared budget)
 #   s2  spec off (shared 26,112-token KV budget)
 # Per repeat: s1, then s2 (reads s1's verdicts and keeps going until both fail), then s1 again as
 # a catch-up (starts a server only if s2 went higher than s1), then s2 again (normally a no-op).
