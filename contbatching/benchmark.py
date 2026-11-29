@@ -179,7 +179,7 @@ async def completion(http, base_url, model, row, on_first_token):
 
 
 async def run_trial(base_url, manifest, units, starts, workload, prefix_cache, hourly_price,
-                    gate=True, early_stop=True):
+                    gate=True, early_stop=True, metrics_parser=parse_metrics):
     rows = units if workload == "chat" else [row for session in units for row in session]
     planned = len(rows)
     fail_at = guaranteed_fail_count(planned)
@@ -190,7 +190,7 @@ async def run_trial(base_url, manifest, units, starts, workload, prefix_cache, h
         async def scrape():
             response = await http.get(base_url + "/metrics", timeout=10)
             response.raise_for_status()
-            return parse_metrics(response.text)
+            return metrics_parser(response.text)
 
         for i in range(WARMUP_REQUESTS):
             row = rows[i % planned]
