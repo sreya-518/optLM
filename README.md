@@ -8,6 +8,7 @@ optimizations on an NVIDIA L4.
 | --- | --- |
 | [docs](docs/) | Project abstract and GCP setup instructions |
 | [traffic](traffic/README.md) | Shared datasets, preparation, bundle verification and bursty replay |
+| [ablations](ablations/README.md) | All 16 CPKS combinations, four configurations per person, shared runner and reports |
 | [contbatching](contbatching/README.md) | Continuous versus static admission, Hugging Face baseline and [results](contbatching/RESULTS.md) |
 | [pagedattention](pagedattention/README.md) | PagedAttention versus reservation-based concurrency limits and [results](pagedattention/RESULTS.md) |
 | [prefixcaching](prefixcaching/README.md) | Prefix caching off/on, [results](prefixcaching/RESULTS.md) and [replay validation](prefixcaching/VALIDATION.md) |
