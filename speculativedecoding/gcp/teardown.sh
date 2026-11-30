@@ -23,5 +23,10 @@ case "${1:-}" in
       gcloud compute routers delete nat-r --region=$R --project=$PROJECT -q
     done ;;
   bucket) gcloud storage buckets delete gs://coms4995-jg5150-runs --project=$PROJECT ;;
-  *) echo "Usage: $0 {vm|nat|nat-unused|bucket}" >&2; exit 2 ;;
+  # every disk snapshot in the project (move_zone.sh made one; none should be kept)
+  snapshot)
+    for S in $(gcloud compute snapshots list --project=$PROJECT --format="value(name)"); do
+      gcloud compute snapshots delete "$S" --project=$PROJECT
+    done ;;
+  *) echo "Usage: $0 {vm|nat|nat-unused|bucket|snapshot}  (vm uses GCP_VM_NAME, default sd-l4)" >&2; exit 2 ;;
 esac
