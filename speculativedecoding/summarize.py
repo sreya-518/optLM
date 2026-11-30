@@ -156,7 +156,8 @@ def capacity_cost(S):
                 k1.append(PRICE / 3600 * 1000 / best["realized_rate"] if best else None)
             if caps:
                 print(f"| {cfg} | {wl} | {', '.join(str(c) for c in caps)} | {pm(costs)} | {pm(k1)} | {pm(tps, nd=1)} |")
-    print("\nReps 2-3 only run rates that passed in rep 1, so their capacity can't exceed rep 1's.")
+    print("\nEach repeat walks the rate grid on its own (up to the first rate failing both configs), "
+          "so repeats can reach different capacities.")
 
 
 def top2_gap(top):
