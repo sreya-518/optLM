@@ -81,6 +81,27 @@ The rates below are token-weighted vLLM counter deltas during the measured porti
 - **Reuse:** low-rate agent cache hits are about 72.4%, versus about 33% for chat. Agent hits fall at higher offered load; growing recorded history is a reuse opportunity, not a guarantee that cached prefixes remain available under pressure.
 - **Workload differences:** agent prompts average 634 tokens with 23-token outputs, versus chat 107-token prompts and 168-token outputs. An agent session averages 5.01 requests. Equal numeric chat and agent rates therefore represent different offered loads and prefill/decode mixes.
 
+### Supplementary rate-6 cache-off/on comparison
+
+Measured 24 November 2026 UTC (23 November local time), **one trial per configuration**. Chat runs at 6 requests/s; agent runs at 6 session starts/s. All 1,000 chat requests and all 200 agent sessions / 1,002 requests are replayed in each configuration. Arrival schedules are the frozen 1.0 schedules divided by six: last initial arrival 166.667 s for chat and 33.333 s for agent, followed by response drain.
+
+The original prefix-caching server and measurement helpers are reused. Excluding the supplementary scheduling metadata, the protocol matches the original grid exactly, including model/tokenizer revisions, vLLM/httpx versions, driver, code hashes, warm-up and the fixed 26,112-token KV budget. A fresh server is used for each configuration, with cache-off followed by cache-on for each workload.
+
+| Workload | Cache | p99 TTFT (s) | p99 TPOT (ms) | Output tokens/s | Prefix hit rate | KV preemptions | Meets both targets |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Chat | Off | 53.826 | 306.7 | 656.86 | — | 531 | No |
+| Chat | On | 21.572 | 219.3 | 729.02 | 32.64% | 357 | No |
+| Agent | Off | 30.327 | 457.4 | 97.49 | — | 4 | No |
+| Agent | On | 23.596 | 441.8 | 118.36 | 21.69% | 6 | No |
+
+All **4,004 requests completed with zero request or metrics errors**. Validation checked exact output lengths, unique request IDs, frozen arrival scaling, sequential agent dependencies, recomputed summaries and every server startup KV allocation.
+
+At the same offered rate, cache-on reduced chat p99 TTFT by **59.9%** and p99 TPOT by **28.5%**, while output throughput increased **11.0%**. For agents, p99 TTFT fell **22.2%**, p99 TPOT fell **3.4%**, and output throughput increased **21.4%**. These are descriptive single-trial comparisons; no repeat-based uncertainty is estimated for rate 6.
+
+**All four configurations fail both latency targets at this load.** These results show the latency/throughput trade-off under overload, not SLO-passing capacity or cost-at-capacity savings. They remain separate from the three-repeat grid averages above.
+
+Raw archive and audit: `prefixcaching/results/rate6-20261123/results.tar.gz`, `verified-summary.json`, `verified-summary.csv`, `validate_trials.py` and `run_rate6.py` (Git-ignored).
+
 ### Supplementary agent cache-off test at 0.25 sessions/s
 
 Measured 22–23 November 2026 UTC, **one trial**. This is separate from the three-repeat grid above; it is not pooled into that grid's means or standard deviations. The original prefix-caching `server_command`, `server` and `measure` helpers were reused, with the same model, software, context, warm-up and **3,422,552,064-byte KV budget**. The entire frozen 1.0-session/s schedule was divided by 0.25, preserving the arrival gaps across all 200 sessions / 1,002 requests. Last initial arrival: 800 s; measured duration: 806.9 s.
