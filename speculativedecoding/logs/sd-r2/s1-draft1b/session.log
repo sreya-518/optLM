@@ -1,0 +1,67 @@
+17:31:03 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=None partner=s2-none; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+18:52:29 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+18:53:48 server up: KV cache 10496 tokens
+18:53:49 preflight: logprobs ok (16 tokens, top-2)
+18:54:41 warm-up: 20 requests per workload
+19:28:16 rep 1 chat rate 0.5: pass=False (point=False ci_upper=False) ttft_p99=0.52342072627981 tpot_p99=0.11355757544028162 tpot_ci=[0.07590812555336013, 0.11712024312004356] accept=0.5983704853273137 n=1000/1000 errors=0 (text+logprobs saved)
+19:45:12 rep 1 chat rate 1.0: pass=False (point=False ci_upper=False) ttft_p99=0.5661897808801223 tpot_p99=0.11640188652050706 tpot_ci=[0.07724027033778029, 0.11867779000021983] accept=0.5980914492899587 n=1000/1000 errors=0
+19:53:49 rep 1 chat rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.6019973736686006 tpot_p99=0.1214992613197682 tpot_ci=[0.08769276347682228, 0.12524479199964844] accept=0.5991560117775179 n=1000/1000 errors=0
+19:56:43 rep 1 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.7777498644002481 tpot_p99=0.15810188565988928 tpot_ci=[0.09670937536612473, 0.16700257400043483] accept=0.6012712317060143 n=608/1000 errors=45 EARLY STOP
+19:56:43 rep 1 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0], highest pass None, partner verdicts 4
+20:03:30 rep 1 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.5314857507801207 tpot_p99=0.05547925599910706 tpot_ci=[0.05276823600005238, 0.060190013453233236] accept=0.6382004735595895 n=1002/1002 errors=0 (text+logprobs saved)
+20:07:01 rep 1 agent rate 1.0: pass=True (point=True ci_upper=False) ttft_p99=1.586235375289998 tpot_p99=0.09827658927605092 tpot_ci=[0.07790442679997796, 0.11529272805847077] accept=0.6381433533312283 n=1002/1002 errors=0
+20:07:25 rep 1 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=2.2749529226409866 tpot_p99=0.13705705296218157 tpot_ci=[0.10709494471432533, 0.1627285122000103] accept=0.6694008559201141 n=146/1002 errors=27 EARLY STOP
+20:07:25 rep 1 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 2
+20:07:26 === session s1 done
+20:11:00 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(2, 'chat', 0.5), (2, 'agent', 0.5)]
+20:12:16 server up: KV cache 10496 tokens
+20:12:17 preflight: logprobs ok (16 tokens, top-2)
+20:13:09 warm-up: 20 requests per workload
+20:46:44 rep 2 chat rate 0.5: pass=False (point=False ci_upper=False) ttft_p99=0.5156126502190819 tpot_p99=0.11329472275901932 tpot_ci=[0.07582741205340425, 0.11541448875985225] accept=0.598605035579656 n=1000/1000 errors=0 (text+logprobs saved)
+20:46:44 rep 2 chat: walk done; rates run [0.5], highest pass None, partner verdicts 0
+20:53:31 rep 2 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.532931341700878 tpot_p99=0.05584207705157994 tpot_ci=[0.05295343818182697, 0.0601862266545471] accept=0.6372201198360139 n=1002/1002 errors=0 (text+logprobs saved)
+20:57:02 rep 2 agent rate 1.0: pass=True (point=True ci_upper=False) ttft_p99=1.328674447561407 tpot_p99=0.08986623953556287 tpot_ci=[0.07526929712117858, 0.10092300288697793] accept=0.6367329231740022 n=1002/1002 errors=0
+20:57:26 rep 2 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=2.258292919000341 tpot_p99=0.13636443278274676 tpot_ci=[0.10714143935716233, 0.16102934794998874] accept=0.6678370786516854 n=146/1002 errors=27 EARLY STOP
+20:57:26 rep 2 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 0
+20:57:27 === session s1 done
+16:00:32 === session s1 config=draft1b repeats [1]: nothing left to run (partner s2-none); no server started
+16:00:32 === session s1 config=draft1b repeats [1]: nothing left to run (partner s2-none); no server started
+16:00:33 === session s1 config=draft1b repeats [2]: nothing left to run (partner s2-none); no server started
+17:24:03 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(2, 'chat', 1.0)]
+17:25:56 server up: KV cache 10496 tokens
+17:25:57 preflight: logprobs ok (16 tokens, top-2)
+17:26:50 warm-up: 20 requests per workload
+17:43:45 rep 2 chat rate 1.0: pass=False (point=False ci_upper=False) ttft_p99=0.5488885014001879 tpot_p99=0.11557951604016126 tpot_ci=[0.0773979536266476, 0.11708945400005177] accept=0.5992911734457238 n=1000/1000 errors=0
+17:52:22 rep 2 chat rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.6157809793203065 tpot_p99=0.12084614735962522 tpot_ci=[0.08462569159111963, 0.12493488100062677] accept=0.5973454889412143 n=1000/1000 errors=0
+17:55:31 rep 2 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=1.3312604382902085 tpot_p99=0.15848210660027082 tpot_ci=[0.12784415899221135, 0.20826354299970262] accept=0.6046812457287903 n=654/1000 errors=42 EARLY STOP
+17:55:59 rep 2 chat rate 6.0: pass=False (point=False ci_upper=False) ttft_p99=0.588998897220599 tpot_p99=0.10364096547984748 tpot_ci=[0.08572457576989098, 0.10527260500005771] accept=0.5979097337770383 n=149/1000 errors=55 EARLY STOP
+17:55:59 rep 2 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0, 6.0], highest pass None, partner verdicts 5
+17:55:59 rep 2 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 3
+17:56:00 === session s1 done
+17:56:00 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(3, 'chat', 0.5), (3, 'agent', 0.5)]
+17:56:58 server up: KV cache 10496 tokens
+17:56:59 preflight: logprobs ok (16 tokens, top-2)
+17:57:51 warm-up: 20 requests per workload
+18:31:26 rep 3 chat rate 0.5: pass=False (point=False ci_upper=False) ttft_p99=0.5356933329200183 tpot_p99=0.11352493147998756 tpot_ci=[0.07566118039335681, 0.11585374800051795] accept=0.6011845802421719 n=1000/1000 errors=0 (text+logprobs saved)
+18:31:26 rep 3 chat: walk done; rates run [0.5], highest pass None, partner verdicts 0
+18:38:13 rep 3 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.5163784232710532 tpot_p99=0.055162864078748805 tpot_ci=[0.05331933968419004, 0.05962203647999559] accept=0.6387175838077166 n=1002/1002 errors=0 (text+logprobs saved)
+18:41:44 rep 3 agent rate 1.0: pass=True (point=True ci_upper=False) ttft_p99=1.5366882383400482 tpot_p99=0.09663988936875813 tpot_ci=[0.07552884595989598, 0.10486980967705507] accept=0.6367649377266278 n=1002/1002 errors=0
+18:42:05 rep 3 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=1.7134584339104184 tpot_p99=0.11872707130391438 tpot_ci=[0.09459445805727289, 0.13611976090474595] accept=0.648360655737705 n=129/1002 errors=25 EARLY STOP
+18:42:05 rep 3 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 0
+18:42:05 === session s1 done
+16:27:58 === session s1 config=draft1b repeats [1]: nothing left to run (partner s2-none); no server started
+16:27:59 === session s1 config=draft1b repeats [1]: nothing left to run (partner s2-none); no server started
+16:27:59 === session s1 config=draft1b repeats [2]: nothing left to run (partner s2-none); no server started
+16:28:00 === session s1 config=draft1b repeats [2]: nothing left to run (partner s2-none); no server started
+16:28:00 === session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(3, 'chat', 1.0)]
+16:30:41 server up: KV cache 10496 tokens
+16:30:42 preflight: logprobs ok (16 tokens, top-2)
+16:31:35 warm-up: 20 requests per workload
+16:48:31 rep 3 chat rate 1.0: pass=False (point=False ci_upper=False) ttft_p99=0.5784307515300248 tpot_p99=0.11548326960001759 tpot_ci=[0.07744149063999807, 0.11791975200003435] accept=0.6007756635559326 n=1000/1000 errors=0
+16:57:09 rep 3 chat rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.6448439389000189 tpot_p99=0.1227239357999769 tpot_ci=[0.0887792304204528, 0.12608202699993853] accept=0.5984546260477112 n=1000/1000 errors=0
+17:00:05 rep 3 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=1.3232294804401001 tpot_p99=0.15781738116003 tpot_ci=[0.10025132900000244, 0.16120568399992408] accept=0.6003957783641161 n=615/1000 errors=46 EARLY STOP
+17:00:33 rep 3 chat rate 6.0: pass=False (point=False ci_upper=False) ttft_p99=0.6201977480999744 tpot_p99=0.11606469729601301 tpot_ci=[0.09584832520480045, 0.12130598560002] accept=0.598216193121128 n=147/1000 errors=59 EARLY STOP
+17:00:33 rep 3 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0, 6.0], highest pass None, partner verdicts 5
+17:00:33 rep 3 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 0
+17:00:33 === session s1 done
+17:14:31 === session s1 config=draft1b repeats [3]: nothing left to run (partner s2-none); no server started

@@ -1,0 +1,66 @@
+session s2 none: KV 26112 tokens, logprobs 2, passing rep-1 rates None
+session s3 ngram: KV 26112 tokens, logprobs 2, passing rep-1 rates None
+
+## 1. crossover, rep 1: chat
+| config | rate | realized | meets SLO | p99 TTFT s | p50 TPOT ms | p99 TPOT ms | p99 TPOT vs off | p50 TPOT vs off | goodput /s | goodput vs off | accept | tok/step | peak run | peak KV | preempt | errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 0.5 | 0.50 | yes | 0.40 | 63 | 65 |  |  | 0.494 |  | - | - | 18 | 19% | 0 | 0 |
+| none | 1.0 | 1.00 | yes | 0.41 | 64 | 73 |  |  | 0.973 |  | - | - | 26 | 28% | 0 | 0 |
+| none | 2.0 | 2.00 | yes | 0.41 | 72 | 80 |  |  | 1.887 |  | - | - | 47 | 47% | 0 | 0 |
+| none | 4.0 | 4.00 | no | 0.46 | 81 | 101 |  |  | 3.422 |  | - | - | 98 | 93% | 0 | 0 |
+| ngram | 0.5 | 0.50 | yes | 0.32 | 63 | 75 | +15% | +1% | 0.494 | +0% | 0.32 | 2.28 | 18 | 16% | 0 | 0 |
+| ngram | 1.0 | 1.00 | yes | 0.34 | 67 | 79 | +8% | +4% | 0.975 | +0% | 0.32 | 2.28 | 23 | 23% | 0 | 0 |
+| ngram | 2.0 | 2.00 | yes | 0.36 | 74 | 90 | +13% | +2% | 1.892 | +0% | 0.32 | 2.29 | 47 | 42% | 0 | 0 |
+| ngram | 4.0 | 4.00 | no | 0.44 | 90 | 148 | +47% | +11% | 2.468 | -28% | 0.32 | 2.27 | 107 | 92% | 0 | 0 |
+
+ngram vs none, chat: p99 TPOT better at none; no better at [0.5, 1.0, 2.0, 4.0] -> rough crossover below 0.5
+
+## 1. crossover, rep 1: agent
+| config | rate | realized | meets SLO | p99 TTFT s | p50 TPOT ms | p99 TPOT ms | p99 TPOT vs off | p50 TPOT vs off | goodput /s | goodput vs off | accept | tok/step | peak run | peak KV | preempt | errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 0.5 | 0.50 | yes | 0.38 | 67 | 80 |  |  | 2.441 |  | - | - | 9 | 29% | 0 | 0 |
+| none | 1.0 | 1.00 | no | 0.55 | 80 | 106 |  |  | 4.528 |  | - | - | 20 | 54% | 0 | 0 |
+| none | 2.0 | 2.00 | no | 1.94 | 146 | 329 |  |  | 1.095 |  | - | - | 48 | 100% | 1 | 54 |
+| ngram | 0.5 | 0.50 | yes | 0.27 | 28 | 62 | -23% | -59% | 2.483 | +2% | 0.61 | 3.42 | 6 | 23% | 0 | 0 |
+| ngram | 1.0 | 1.00 | yes | 0.37 | 33 | 75 | -29% | -58% | 4.826 | +7% | 0.60 | 3.42 | 11 | 34% | 0 | 0 |
+| ngram | 2.0 | 2.00 | no | 0.74 | 59 | 143 | -56% | -59% | 7.903 | +622% | 0.60 | 3.41 | 27 | 78% | 0 | 0 |
+
+ngram vs none, agent: p99 TPOT better at [0.5, 1.0, 2.0]; no better at none -> rough crossover above 2.0
+
+## 2. repeats: mean ± sd over repeats at each rate
+| config | workload | rate | p99 TTFT s | p99 TPOT ms | goodput /s | accept | meets SLO (per rep) |
+|---|---|---|---|---|---|---|---|
+| none | chat | 0.5 | 0.40 ± 0.00 (n=3) | 65 ± 0 (n=3) | 0.494 ± 0.000 (n=3) | - | yes/yes/yes |
+| none | chat | 1.0 | 0.41 ± 0.01 (n=3) | 72 ± 1 (n=3) | 0.974 ± 0.001 (n=3) | - | yes/yes/yes |
+| none | chat | 2.0 | 0.41 ± 0.01 (n=3) | 79 ± 0 (n=3) | 1.887 ± 0.000 (n=3) | - | yes/yes/yes |
+| none | chat | 4.0 | 0.46 ± 0.01 (n=3) | 100 ± 1 (n=3) | 3.443 ± 0.019 (n=3) | - | no/yes/yes |
+| none | chat | 6.0 | 0.77 ± 0.01 (n=2) | 121 ± 1 (n=2) | 4.238 ± 0.003 (n=2) | - | no/no |
+| none | agent | 0.5 | 0.37 ± 0.02 (n=3) | 79 ± 1 (n=3) | 2.441 ± 0.000 (n=3) | - | yes/yes/yes |
+| none | agent | 1.0 | 0.51 ± 0.04 (n=3) | 104 ± 3 (n=3) | 4.565 ± 0.042 (n=3) | - | no/no/no |
+| none | agent | 2.0 | 1.73 ± 0.23 (n=3) | 327 ± 9 (n=3) | 1.188 ± 0.115 (n=3) | - | no/no/no |
+| ngram | chat | 0.5 | 0.33 ± 0.01 (n=3) | 75 ± 0 (n=3) | 0.494 ± 0.000 (n=3) | 0.32 ± 0.00 (n=3) | yes/yes/yes |
+| ngram | chat | 1.0 | 0.37 ± 0.02 (n=3) | 78 ± 0 (n=3) | 0.976 ± 0.000 (n=3) | 0.32 ± 0.00 (n=3) | yes/yes/yes |
+| ngram | chat | 2.0 | 0.39 ± 0.02 (n=3) | 90 ± 0 (n=3) | 1.890 ± 0.002 (n=3) | 0.32 ± 0.00 (n=3) | yes/yes/yes |
+| ngram | chat | 4.0 | 0.45 ± 0.01 (n=3) | 147 ± 1 (n=3) | 2.495 ± 0.032 (n=3) | 0.32 ± 0.00 (n=3) | no/no/no |
+| ngram | chat | 6.0 | 1.26 ± 1.18 (n=2) | 194 ± 39 (n=2) | 1.506 ± 0.237 (n=2) | 0.33 ± 0.01 (n=2) | no/no |
+| ngram | agent | 0.5 | 0.27 ± 0.00 (n=3) | 62 ± 0 (n=3) | 2.483 ± 0.000 (n=3) | 0.60 ± 0.00 (n=3) | yes/yes/yes |
+| ngram | agent | 1.0 | 0.37 ± 0.01 (n=3) | 75 ± 1 (n=3) | 4.828 ± 0.002 (n=3) | 0.61 ± 0.00 (n=3) | yes/yes/yes |
+| ngram | agent | 2.0 | 0.80 ± 0.05 (n=3) | 139 ± 9 (n=3) | 8.047 ± 0.247 (n=3) | 0.60 ± 0.00 (n=3) | no/no/no |
+
+## 3. capacity and cost per repeat (capacity = highest rate passing before the first failure)
+| config | workload | capacity per rep | $/M output tokens at capacity | $/1k units at capacity | out tok/s at capacity |
+|---|---|---|---|---|---|
+| none | chat | 2.0, 4.0, 4.0 | 0.39 ± 0.17 (n=3) | 0.07 ± 0.03 (n=3) | 559.4 ± 193.8 (n=3) |
+| none | agent | 0.5, 0.5, 0.5 | 3.42 ± 0.00 (n=3) | 0.39 ± 0.00 (n=3) | 57.7 ± 0.0 (n=3) |
+| ngram | chat | 2.0, 2.0, 2.0 | 0.59 ± 0.00 (n=3) | 0.10 ± 0.00 (n=3) | 335.7 ± 0.0 (n=3) |
+| ngram | agent | 1.0, 1.0, 1.0 | 1.71 ± 0.00 (n=3) | 0.20 ± 0.00 (n=3) | 115.4 ± 0.0 (n=3) |
+
+Each repeat walks the rate grid on its own (up to the first rate failing both configs), so repeats can reach different capacities.
+
+## 4. greedy-match at rate 0.5 (matched by request id; temperature 0, same fixed lengths)
+| pair | workload | compared | exact match | mismatches | median top-2 gap at diff | max gap | gap < 0.1 | picked runner-up | mean frac before diff |
+|---|---|---|---|---|---|---|---|---|---|
+| none rep1 vs none rep2 (noise floor) | chat | 1000 | 100% | 0 | - | - | - | - | - |
+| none rep1 vs none rep2 (noise floor) | agent | 1002 | 100% | 0 | - | - | - | - | - |
+| ngram rep1 vs none rep1 | chat | 1000 | 100% | 0 | - | - | - | - | - |
+| ngram rep1 vs none rep1 | agent | 1002 | 100% | 0 | - | - | - | - | - |

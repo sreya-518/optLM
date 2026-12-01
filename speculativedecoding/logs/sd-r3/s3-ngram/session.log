@@ -1,0 +1,56 @@
+17:33:12 === session s3 config=ngram spec={'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 4} kv_bytes=3422552064 partner=s2-none; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+17:36:48 server up: KV cache 26112 tokens
+17:36:51 preflight: logprobs ok (16 tokens, top-2)
+17:38:00 warm-up: 20 requests per workload
+18:11:47 rep 1 chat rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.32297878994005885 tpot_p99=0.07544366072502498 tpot_ci=[0.07479014629490331, 0.0770499897163774] accept=0.3213308977574125 n=1000/1000 errors=0 (text+logprobs saved)
+18:28:54 rep 1 chat rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.34269148668989097 tpot_p99=0.0786943502907903 tpot_ci=[0.07800282460606689, 0.07898384666832252] accept=0.3195604531921932 n=1000/1000 errors=0
+18:37:44 rep 1 chat rate 2.0: pass=True (point=True ci_upper=True) ttft_p99=0.3585260452100419 tpot_p99=0.09018770394168626 tpot_ci=[0.08812958818871153, 0.09236435348717957] accept=0.32270759950004646 n=1000/1000 errors=0
+18:42:38 rep 1 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.4386933441808014 tpot_p99=0.1481069554846887 tpot_ci=[0.14300038692794745, 0.157068545599941] accept=0.3181093452656483 n=1000/1000 errors=0
+18:42:38 rep 1 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0], highest pass 2.0, partner verdicts 4
+18:49:23 rep 1 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.26840850658957605 tpot_p99=0.06162879081168229 tpot_ci=[0.05779634341441814, 0.06495865869145906] accept=0.6059017666472529 n=1002/1002 errors=0 (text+logprobs saved)
+18:52:53 rep 1 agent rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.36889258335056185 tpot_p99=0.07542454250750918 tpot_ci=[0.07093729740829144, 0.08209396924389804] accept=0.6046229889513471 n=1002/1002 errors=0
+18:54:46 rep 1 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.7401475489402674 tpot_p99=0.1434728524711225 tpot_ci=[0.13298048831245524, 0.15188617382352865] accept=0.6034665894167632 n=1002/1002 errors=0
+18:54:46 rep 1 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 3
+18:54:47 === session s3 done
+18:54:48 === session s3 config=ngram repeats [1]: nothing left to run (partner s2-none); no server started
+18:54:48 === session s3 config=ngram spec={'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 4} kv_bytes=3422552064 partner=s2-none; next trials: [(2, 'chat', 0.5), (2, 'agent', 0.5)]
+18:55:43 server up: KV cache 26112 tokens
+18:55:46 preflight: logprobs ok (16 tokens, top-2)
+18:56:55 warm-up: 20 requests per workload
+19:30:41 rep 2 chat rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.33557043338004405 tpot_p99=0.07524950976002401 tpot_ci=[0.07455202350001855, 0.07630764300029114] accept=0.3184180228397175 n=1000/1000 errors=0 (text+logprobs saved)
+19:47:47 rep 2 chat rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.36417375006953956 tpot_p99=0.07807536835990898 tpot_ci=[0.07770317986659696, 0.07883359574998394] accept=0.31769764791213345 n=1000/1000 errors=0
+19:56:39 rep 2 chat rate 2.0: pass=True (point=True ci_upper=True) ttft_p99=0.3970203500297248 tpot_p99=0.09015726242621283 tpot_ci=[0.0880154361992833, 0.09210286400048062] accept=0.3257500311216233 n=1000/1000 errors=0
+20:01:32 rep 2 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.4617571424998823 tpot_p99=0.1460311310334712 tpot_ci=[0.14390154090503524, 0.15265951975004555] accept=0.3219266329275709 n=1000/1000 errors=0
+20:03:04 rep 2 chat rate 6.0: pass=False (point=False ci_upper=False) ttft_p99=0.42855301520086897 tpot_p99=0.16601829644717622 tpot_ci=[0.15520726349998715, 0.17393853758820862] accept=0.322768000466976 n=465/1000 errors=107 EARLY STOP
+20:03:04 rep 2 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0, 6.0], highest pass 2.0, partner verdicts 5
+20:09:49 rep 2 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.27547670897032733 tpot_p99=0.06184947147361465 tpot_ci=[0.058838703375807086, 0.06531003749483885] accept=0.6046884100174723 n=1002/1002 errors=0 (text+logprobs saved)
+20:13:19 rep 2 agent rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.3821408016109308 tpot_p99=0.07535539997756753 tpot_ci=[0.07217710458183071, 0.08188123353111068] accept=0.6046017014694509 n=1002/1002 errors=0
+20:15:12 rep 2 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.8324136699896735 tpot_p99=0.1455197373519204 tpot_ci=[0.1298612176250182, 0.15158051818182436] accept=0.6058943484171684 n=1002/1002 errors=0
+20:15:12 rep 2 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 3
+20:15:13 === session s3 done
+20:15:13 === session s3 config=ngram repeats [2]: nothing left to run (partner s2-none); no server started
+20:15:14 === session s3 config=ngram spec={'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 4} kv_bytes=3422552064 partner=s2-none; next trials: [(3, 'chat', 0.5), (3, 'agent', 0.5)]
+20:16:09 server up: KV cache 26112 tokens
+20:16:11 preflight: logprobs ok (16 tokens, top-2)
+20:17:21 warm-up: 20 requests per workload
+20:51:07 rep 3 chat rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.3378339538492218 tpot_p99=0.0757242907598993 tpot_ci=[0.07474752256097511, 0.07736174699857656] accept=0.32007423445716054 n=1000/1000 errors=0 (text+logprobs saved)
+21:08:14 rep 3 chat rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.3914291232596952 tpot_p99=0.07834651331756598 tpot_ci=[0.07767386980272717, 0.07883633287064656] accept=0.3230302652624582 n=1000/1000 errors=0
+21:17:05 rep 3 chat rate 2.0: pass=True (point=True ci_upper=True) ttft_p99=0.400761560701103 tpot_p99=0.0901086307282278 tpot_ci=[0.08828429470000629, 0.09227881412068106] accept=0.32323711340206185 n=1000/1000 errors=0
+21:21:59 rep 3 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.4439695371990638 tpot_p99=0.14689874647279877 tpot_ci=[0.14181905992778915, 0.15413116503303442] accept=0.32220473084864965 n=1000/1000 errors=0
+21:24:14 rep 3 chat rate 6.0: pass=False (point=False ci_upper=False) ttft_p99=2.095234364408934 tpot_p99=0.22126872614194276 tpot_ci=[0.19330139979999028, 0.23796916237506593] accept=0.33204640336941665 n=710/1000 errors=122 EARLY STOP
+21:24:14 rep 3 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0, 6.0], highest pass 2.0, partner verdicts 5
+21:31:00 rep 3 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.2668672243706169 tpot_p99=0.061607580538530216 tpot_ci=[0.05837974533332507, 0.0648326413216356] accept=0.6043116782675947 n=1002/1002 errors=0 (text+logprobs saved)
+22:21:18 === session s3 config=ngram repeats [1]: nothing left to run (partner s2-none); no server started
+22:21:18 === session s3 config=ngram repeats [1]: nothing left to run (partner s2-none); no server started
+22:21:19 === session s3 config=ngram repeats [2]: nothing left to run (partner s2-none); no server started
+22:21:19 === session s3 config=ngram repeats [2]: nothing left to run (partner s2-none); no server started
+22:21:20 === session s3 config=ngram spec={'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 4} kv_bytes=3422552064 partner=s2-none; next trials: [(3, 'agent', 1.0)]
+22:23:46 server up: KV cache 26112 tokens
+22:23:49 preflight: logprobs ok (16 tokens, top-2)
+22:24:59 warm-up: 20 requests per workload
+22:24:59 rep 3 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0, 6.0], highest pass 2.0, partner verdicts 5
+22:28:28 rep 3 agent rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.3624807190700238 tpot_p99=0.07345936892923015 tpot_ci=[0.06861893797468346, 0.07869028728048749] accept=0.6058493124152624 n=1002/1002 errors=0
+22:30:22 rep 3 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.8250477215299407 tpot_p99=0.12859256637287322 tpot_ci=[0.12240157657143007, 0.13794503664827562] accept=0.6023804915811883 n=1002/1002 errors=0
+22:30:22 rep 3 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 3
+22:30:22 === session s3 done
+22:30:23 === session s3 config=ngram repeats [3]: nothing left to run (partner s2-none); no server started

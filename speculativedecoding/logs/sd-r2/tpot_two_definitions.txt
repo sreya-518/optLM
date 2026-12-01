@@ -1,0 +1,67 @@
+# speculativedecoding/results/sd-r2: p99 TPOT, all requests vs. requests with >= 8 output tokens
+
+| Config | Rep | Workload | Rate | n | <8 tok | p99 TTFT (s) | p50 TPOT (ms) | p99 TPOT all (ms) | p99 TPOT >=8 (ms) | Pass: all / >=8 | Acceptance |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| draft1b | 1 | agent | 0.5 | 1002 | 0 | 0.53 | 33 | 55 | 55 | yes / yes | 0.64 |
+| draft1b | 1 | agent | 1 | 1002 | 0 | 1.59 | 40 | 98 | 98 | yes / yes | 0.64 |
+| draft1b | 1 | agent | 2 | 146 | 0 | 2.27 | 56 | 137 | 137 | **no** / **no** (early stop) | 0.67 |
+| draft1b | 1 | chat | 0.5 | 1000 | 68 | 0.52 | 35 | 114 | 59 | **no** / yes | 0.60 |
+| draft1b | 1 | chat | 1 | 1000 | 68 | 0.57 | 36 | 116 | 60 | **no** / yes | 0.60 |
+| draft1b | 1 | chat | 2 | 1000 | 68 | 0.60 | 40 | 121 | 70 | **no** / yes | 0.60 |
+| draft1b | 1 | chat | 4 | 608 | 37 | 0.78 | 52 | 158 | 90 | **no** / **no** (early stop) | 0.60 |
+| draft1b | 2 | agent | 0.5 | 1002 | 0 | 0.53 | 33 | 56 | 56 | yes / yes | 0.64 |
+| draft1b | 2 | agent | 1 | 1002 | 0 | 1.33 | 40 | 90 | 90 | yes / yes | 0.64 |
+| draft1b | 2 | agent | 2 | 146 | 0 | 2.26 | 56 | 136 | 136 | **no** / **no** (early stop) | 0.67 |
+| draft1b | 2 | chat | 0.5 | 1000 | 68 | 0.52 | 35 | 113 | 59 | **no** / yes | 0.60 |
+| draft1b | 2 | chat | 1 | 1000 | 68 | 0.55 | 36 | 116 | 60 | **no** / yes | 0.60 |
+| draft1b | 2 | chat | 2 | 1000 | 68 | 0.62 | 39 | 121 | 69 | **no** / yes | 0.60 |
+| draft1b | 2 | chat | 4 | 654 | 42 | 1.33 | 50 | 158 | 101 | **no** / **no** (early stop) | 0.60 |
+| draft1b | 2 | chat | 6 | 149 | 11 | 0.59 | 52 | 104 | 92 | **no** / **no** (early stop) | 0.60 |
+| draft1b | 3 | agent | 0.5 | 1002 | 0 | 0.52 | 33 | 55 | 55 | yes / yes | 0.64 |
+| draft1b | 3 | agent | 1 | 1002 | 0 | 1.54 | 40 | 97 | 97 | yes / yes | 0.64 |
+| draft1b | 3 | agent | 2 | 129 | 0 | 1.71 | 51 | 119 | 119 | **no** / **no** (early stop) | 0.65 |
+| draft1b | 3 | chat | 0.5 | 1000 | 68 | 0.54 | 34 | 114 | 58 | **no** / yes | 0.60 |
+| draft1b | 3 | chat | 1 | 1000 | 68 | 0.58 | 36 | 115 | 60 | **no** / yes | 0.60 |
+| draft1b | 3 | chat | 2 | 1000 | 68 | 0.64 | 40 | 123 | 73 | **no** / yes | 0.60 |
+| draft1b | 3 | chat | 4 | 615 | 37 | 1.32 | 52 | 158 | 93 | **no** / **no** (early stop) | 0.60 |
+| draft1b | 3 | chat | 6 | 147 | 11 | 0.62 | 53 | 116 | 106 | **no** / **no** (early stop) | 0.60 |
+| none | 1 | agent | 0.5 | 1002 | 0 | 0.38 | 67 | 80 | 80 | yes / yes | - |
+| none | 1 | agent | 1 | 1002 | 0 | 0.55 | 80 | 106 | 106 | **no** / **no** | - |
+| none | 1 | agent | 2 | 535 | 0 | 1.94 | 146 | 329 | 329 | **no** / **no** (early stop) | - |
+| none | 1 | chat | 0.5 | 1000 | 68 | 0.40 | 63 | 65 | 65 | yes / yes | - |
+| none | 1 | chat | 1 | 1000 | 68 | 0.41 | 64 | 73 | 72 | yes / yes | - |
+| none | 1 | chat | 2 | 1000 | 68 | 0.41 | 72 | 80 | 80 | yes / yes | - |
+| none | 1 | chat | 4 | 1000 | 68 | 0.46 | 81 | 101 | 101 | **no** / **no** | - |
+| none | 2 | agent | 0.5 | 1002 | 0 | 0.34 | 67 | 77 | 77 | yes / yes | - |
+| none | 2 | agent | 1 | 1002 | 0 | 0.47 | 77 | 101 | 101 | **no** / **no** | - |
+| none | 2 | agent | 2 | 600 | 0 | 1.48 | 144 | 317 | 317 | **no** / **no** (early stop) | - |
+| none | 2 | chat | 0.5 | 1000 | 68 | 0.40 | 63 | 65 | 65 | yes / yes | - |
+| none | 2 | chat | 1 | 1000 | 68 | 0.41 | 64 | 72 | 72 | yes / yes | - |
+| none | 2 | chat | 2 | 1000 | 68 | 0.41 | 72 | 79 | 79 | yes / yes | - |
+| none | 2 | chat | 4 | 1000 | 68 | 0.45 | 80 | 99 | 100 | yes / yes | - |
+| none | 2 | chat | 6 | 826 | 54 | 0.78 | 92 | 120 | 121 | **no** / **no** (early stop) | - |
+| none | 3 | agent | 0.5 | 1002 | 0 | 0.38 | 68 | 79 | 79 | yes / yes | - |
+| none | 3 | agent | 1 | 1002 | 0 | 0.52 | 79 | 104 | 104 | **no** / **no** | - |
+| none | 3 | agent | 2 | 533 | 0 | 1.76 | 146 | 335 | 335 | **no** / **no** (early stop) | - |
+| none | 3 | chat | 0.5 | 1000 | 68 | 0.39 | 62 | 65 | 65 | yes / yes | - |
+| none | 3 | chat | 1 | 1000 | 68 | 0.40 | 64 | 72 | 72 | yes / yes | - |
+| none | 3 | chat | 2 | 1000 | 68 | 0.40 | 72 | 79 | 79 | yes / yes | - |
+| none | 3 | chat | 4 | 1000 | 68 | 0.48 | 80 | 99 | 99 | yes / yes | - |
+| none | 3 | chat | 6 | 830 | 54 | 0.76 | 92 | 122 | 121 | **no** / **no** (early stop) | - |
+
+## Highest rate passing every lower rate, per repeat (all / >=8 tok)
+
+| Config | Workload | Rep | Capacity, all | Capacity, >=8 tok |
+|---|---|---|---|---|
+| draft1b | agent | 1 | 1.0 | 1.0 |
+| draft1b | agent | 2 | 1.0 | 1.0 |
+| draft1b | agent | 3 | 1.0 | 1.0 |
+| draft1b | chat | 1 | None | 2.0 |
+| draft1b | chat | 2 | None | 2.0 |
+| draft1b | chat | 3 | None | 2.0 |
+| none | agent | 1 | 0.5 | 0.5 |
+| none | agent | 2 | 0.5 | 0.5 |
+| none | agent | 3 | 0.5 | 0.5 |
+| none | chat | 1 | 2.0 | 2.0 |
+| none | chat | 2 | 4.0 | 4.0 |
+| none | chat | 3 | 4.0 | 4.0 |

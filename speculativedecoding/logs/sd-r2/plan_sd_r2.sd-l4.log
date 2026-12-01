@@ -1,0 +1,69 @@
+=== rep 1 pass 1, s1: spec on (1B draft) Wed Nov 25 17:31:03 UTC 2026
+=== session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=None partner=s2-none; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+Traceback (most recent call last):
+  File "/home/joshitareddy/sd_bench/experiments_sd.py", line 729, in <module>
+    main()
+  File "/home/joshitareddy/sd_bench/experiments_sd.py", line 725, in main
+    {"session": cmd_session, "draft-fit": cmd_draft_fit}[args.cmd](args)
+  File "/home/joshitareddy/sd_bench/experiments_sd.py", line 641, in cmd_session
+    with server_for(args, args.config, vllm_log) as srv:
+  File "/home/joshitareddy/sd_bench/server.py", line 89, in __enter__
+    return self.start()
+  File "/home/joshitareddy/sd_bench/server.py", line 64, in start
+    raise RuntimeError(f"vLLM exited early; see {self.log_path}")
+RuntimeError: vLLM exited early; see results/sd-r2/s1-draft1b/vllm-20261125-173103.log
+=== rep 1 pass 1, s2: spec off Wed Nov 25 17:32:47 UTC 2026
+=== session s2 config=none spec=None kv_bytes=3422552064 partner=s1-draft1b; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+server up: KV cache 26112 tokens
+preflight: logprobs ok (16 tokens, top-2)
+warm-up: 20 requests per workload
+rep 1 chat rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.39710224321004234 tpot_p99=0.0654597516088201 tpot_ci=[0.06498607892330661, 0.06644959200002631] accept=None n=1000/1000 errors=0 (text+logprobs saved)
+rep 1 chat rate 1.0: pass=True (point=True ci_upper=True) ttft_p99=0.4068240975197068 tpot_p99=0.072599473113956 tpot_ci=[0.07171005173646525, 0.07319292642908597] accept=None n=1000/1000 errors=0
+rep 1 chat rate 2.0: pass=True (point=True ci_upper=True) ttft_p99=0.4075750492696939 tpot_p99=0.07993952766422452 tpot_ci=[0.0786559549745454, 0.08159649282142059] accept=None n=1000/1000 errors=0
+rep 1 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.4635346608200325 tpot_p99=0.10089743807200283 tpot_ci=[0.09920618866666094, 0.10776100775001396] accept=None n=1000/1000 errors=0
+rep 1 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0], highest pass 2.0, partner verdicts 0
+rep 1 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.37820701644929616 tpot_p99=0.07999411283602452 tpot_ci=[0.0779161569110147, 0.0813070223411418] accept=None n=1002/1002 errors=0 (text+logprobs saved)
+rep 1 agent rate 1.0: pass=False (point=False ci_upper=False) ttft_p99=0.5470980134499225 tpot_p99=0.10637044454879716 tpot_ci=[0.10478036822016785, 0.10946748754322247] accept=None n=1002/1002 errors=0
+rep 1 agent: walk done; rates run [0.5, 1.0], highest pass 0.5, partner verdicts 0
+=== session s2 done
+=== rep 1 pass 2, s1: spec on (1B draft) Wed Nov 25 18:52:29 UTC 2026
+=== session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(1, 'chat', 0.5), (1, 'agent', 0.5)]
+server up: KV cache 10496 tokens
+preflight: logprobs ok (16 tokens, top-2)
+warm-up: 20 requests per workload
+rep 1 chat rate 0.5: pass=False (point=False ci_upper=False) ttft_p99=0.52342072627981 tpot_p99=0.11355757544028162 tpot_ci=[0.07590812555336013, 0.11712024312004356] accept=0.5983704853273137 n=1000/1000 errors=0 (text+logprobs saved)
+rep 1 chat rate 1.0: pass=False (point=False ci_upper=False) ttft_p99=0.5661897808801223 tpot_p99=0.11640188652050706 tpot_ci=[0.07724027033778029, 0.11867779000021983] accept=0.5980914492899587 n=1000/1000 errors=0
+rep 1 chat rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=0.6019973736686006 tpot_p99=0.1214992613197682 tpot_ci=[0.08769276347682228, 0.12524479199964844] accept=0.5991560117775179 n=1000/1000 errors=0
+rep 1 chat rate 4.0: pass=False (point=False ci_upper=False) ttft_p99=0.7777498644002481 tpot_p99=0.15810188565988928 tpot_ci=[0.09670937536612473, 0.16700257400043483] accept=0.6012712317060143 n=608/1000 errors=45 EARLY STOP
+rep 1 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0], highest pass None, partner verdicts 4
+rep 1 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.5314857507801207 tpot_p99=0.05547925599910706 tpot_ci=[0.05276823600005238, 0.060190013453233236] accept=0.6382004735595895 n=1002/1002 errors=0 (text+logprobs saved)
+rep 1 agent rate 1.0: pass=True (point=True ci_upper=False) ttft_p99=1.586235375289998 tpot_p99=0.09827658927605092 tpot_ci=[0.07790442679997796, 0.11529272805847077] accept=0.6381433533312283 n=1002/1002 errors=0
+rep 1 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=2.2749529226409866 tpot_p99=0.13705705296218157 tpot_ci=[0.10709494471432533, 0.1627285122000103] accept=0.6694008559201141 n=146/1002 errors=27 EARLY STOP
+rep 1 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 2
+=== session s1 done
+=== rep 1 pass 2, s2: spec off Wed Nov 25 20:07:26 UTC 2026
+=== session s2 config=none spec=None kv_bytes=3422552064 partner=s1-draft1b; next trials: [(1, 'agent', 2.0)]
+server up: KV cache 26112 tokens
+preflight: logprobs ok (16 tokens, top-2)
+warm-up: 20 requests per workload
+rep 1 chat: walk done; rates run [0.5, 1.0, 2.0, 4.0], highest pass 2.0, partner verdicts 4
+rep 1 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=1.9426251474007583 tpot_p99=0.3286441425870257 tpot_ci=[0.31024785852778836, 0.3389646844714531] accept=None n=535/1002 errors=54 EARLY STOP
+rep 1 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 0.5, partner verdicts 3
+=== session s2 done
+=== rep 2 pass 1, s1: spec on (1B draft) Wed Nov 25 20:11:00 UTC 2026
+=== session s1 config=draft1b spec={'model': 'unsloth/Llama-3.2-1B-Instruct', 'num_speculative_tokens': 4} kv_bytes=1719664640 partner=s2-none; next trials: [(2, 'chat', 0.5), (2, 'agent', 0.5)]
+server up: KV cache 10496 tokens
+preflight: logprobs ok (16 tokens, top-2)
+warm-up: 20 requests per workload
+rep 2 chat rate 0.5: pass=False (point=False ci_upper=False) ttft_p99=0.5156126502190819 tpot_p99=0.11329472275901932 tpot_ci=[0.07582741205340425, 0.11541448875985225] accept=0.598605035579656 n=1000/1000 errors=0 (text+logprobs saved)
+rep 2 chat: walk done; rates run [0.5], highest pass None, partner verdicts 0
+rep 2 agent rate 0.5: pass=True (point=True ci_upper=True) ttft_p99=0.532931341700878 tpot_p99=0.05584207705157994 tpot_ci=[0.05295343818182697, 0.0601862266545471] accept=0.6372201198360139 n=1002/1002 errors=0 (text+logprobs saved)
+rep 2 agent rate 1.0: pass=True (point=True ci_upper=False) ttft_p99=1.328674447561407 tpot_p99=0.08986623953556287 tpot_ci=[0.07526929712117858, 0.10092300288697793] accept=0.6367329231740022 n=1002/1002 errors=0
+rep 2 agent rate 2.0: pass=False (point=False ci_upper=False) ttft_p99=2.258292919000341 tpot_p99=0.13636443278274676 tpot_ci=[0.10714143935716233, 0.16102934794998874] accept=0.6678370786516854 n=146/1002 errors=27 EARLY STOP
+rep 2 agent: walk done; rates run [0.5, 1.0, 2.0], highest pass 1.0, partner verdicts 0
+=== session s1 done
+=== rep 2 pass 1, s2: spec off Wed Nov 25 20:57:27 UTC 2026
+=== session s2 config=none spec=None kv_bytes=3422552064 partner=s1-draft1b; next trials: [(2, 'chat', 0.5), (2, 'agent', 0.5)]
+server up: KV cache 26112 tokens
+preflight: logprobs ok (16 tokens, top-2)
+warm-up: 20 requests per workload

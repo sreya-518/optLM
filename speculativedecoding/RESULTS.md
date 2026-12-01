@@ -17,7 +17,9 @@ sd-r2 compares the 1B draft with spec off; sd-r3 compares n-gram with the same s
 | TPOT | Reported two ways until the team picks one: **all** requests (the team's current definition, used for the run's verdicts) and requests with **≥ 8 output tokens** |
 | Greedy-match | Output text and top-2 logprobs saved at 0.5 for every request |
 
-Raw files (local, not in Git): `speculativedecoding/results/{sd-r2,sd-r3}/`. Regenerate the tables with
+Logs in Git (timing, token counts, metrics, vLLM logs; no prompt or output text): `speculativedecoding/logs/{sd-r2,sd-r3}/`,
+exported with `speculativedecoding/export_sd_logs.sh` and checked by `scan_logs.py`.
+Raw files with output text and logprobs (local, not in Git): `speculativedecoding/results/{sd-r2,sd-r3}/`. Regenerate the tables with
 `python3 speculativedecoding/summarize.py speculativedecoding/results/<run>` and
 `python3 speculativedecoding/analyze_tpot.py speculativedecoding/results/<run>`.
 

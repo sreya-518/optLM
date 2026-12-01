@@ -1,0 +1,49 @@
+{
+ "run": "sd-r2",
+ "session": "s1",
+ "config": "draft1b",
+ "spec": {
+  "model": "unsloth/Llama-3.2-1B-Instruct",
+  "num_speculative_tokens": 4
+ },
+ "partner": "s2-none",
+ "kv_mode": "auto",
+ "kv_bytes": 1719664640,
+ "prefix_caching": true,
+ "prefix_cache_reset": "before every trial",
+ "fp8": false,
+ "max_model_len": 8192,
+ "workloads": [
+  "chat",
+  "agent"
+ ],
+ "rate_rule": {
+  "grid": [
+   0.5,
+   1.0,
+   2.0,
+   4.0,
+   6.0,
+   8.0
+  ],
+  "stop": "first rate failing both this config and the partner",
+  "early_stop": true,
+  "pass_rule": "point",
+  "max_units": null
+ },
+ "text_rates": [
+  0.5
+ ],
+ "reps": [
+  3
+ ],
+ "warmup": 20,
+ "logprobs": 2,
+ "gpu": "L4",
+ "usd_per_hour": 0.71,
+ "vllm": "0.31.0",
+ "started": "2026-11-28 16:28:00",
+ "kv_tokens": 10496,
+ "preflight_logprobs_ok": true,
+ "finished": "2026-11-28 17:00:33"
+}

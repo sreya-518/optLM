@@ -1,0 +1,67 @@
+# speculativedecoding/results/sd-r3: p99 TPOT, all requests vs. requests with >= 8 output tokens
+
+| Config | Rep | Workload | Rate | n | <8 tok | p99 TTFT (s) | p50 TPOT (ms) | p99 TPOT all (ms) | p99 TPOT >=8 (ms) | Pass: all / >=8 | Acceptance |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ngram | 1 | agent | 0.5 | 1002 | 0 | 0.27 | 28 | 62 | 62 | yes / yes | 0.61 |
+| ngram | 1 | agent | 1 | 1002 | 0 | 0.37 | 33 | 75 | 75 | yes / yes | 0.60 |
+| ngram | 1 | agent | 2 | 1002 | 0 | 0.74 | 59 | 143 | 143 | **no** / **no** | 0.60 |
+| ngram | 1 | chat | 0.5 | 1000 | 68 | 0.32 | 63 | 75 | 75 | yes / yes | 0.32 |
+| ngram | 1 | chat | 1 | 1000 | 68 | 0.34 | 67 | 79 | 78 | yes / yes | 0.32 |
+| ngram | 1 | chat | 2 | 1000 | 68 | 0.36 | 74 | 90 | 90 | yes / yes | 0.32 |
+| ngram | 1 | chat | 4 | 1000 | 68 | 0.44 | 90 | 148 | 148 | **no** / **no** | 0.32 |
+| ngram | 2 | agent | 0.5 | 1002 | 0 | 0.28 | 28 | 62 | 62 | yes / yes | 0.60 |
+| ngram | 2 | agent | 1 | 1002 | 0 | 0.38 | 33 | 75 | 75 | yes / yes | 0.60 |
+| ngram | 2 | agent | 2 | 1002 | 0 | 0.83 | 58 | 146 | 146 | **no** / **no** | 0.61 |
+| ngram | 2 | chat | 0.5 | 1000 | 68 | 0.34 | 63 | 75 | 75 | yes / yes | 0.32 |
+| ngram | 2 | chat | 1 | 1000 | 68 | 0.36 | 66 | 78 | 78 | yes / yes | 0.32 |
+| ngram | 2 | chat | 2 | 1000 | 68 | 0.40 | 73 | 90 | 90 | yes / yes | 0.33 |
+| ngram | 2 | chat | 4 | 1000 | 68 | 0.46 | 90 | 146 | 146 | **no** / **no** | 0.32 |
+| ngram | 2 | chat | 6 | 465 | 28 | 0.43 | 107 | 166 | 162 | **no** / **no** (early stop) | 0.32 |
+| ngram | 3 | agent | 0.5 | 1002 | 0 | 0.27 | 28 | 62 | 62 | yes / yes | 0.60 |
+| ngram | 3 | agent | 1 | 1002 | 0 | 0.36 | 33 | 73 | 73 | yes / yes | 0.61 |
+| ngram | 3 | agent | 2 | 1002 | 0 | 0.83 | 53 | 129 | 129 | **no** / **no** | 0.60 |
+| ngram | 3 | chat | 0.5 | 1000 | 68 | 0.34 | 63 | 76 | 75 | yes / yes | 0.32 |
+| ngram | 3 | chat | 1 | 1000 | 68 | 0.39 | 67 | 78 | 78 | yes / yes | 0.32 |
+| ngram | 3 | chat | 2 | 1000 | 68 | 0.40 | 74 | 90 | 90 | yes / yes | 0.32 |
+| ngram | 3 | chat | 4 | 1000 | 68 | 0.44 | 90 | 147 | 146 | **no** / **no** | 0.32 |
+| ngram | 3 | chat | 6 | 710 | 48 | 2.10 | 121 | 221 | 213 | **no** / **no** (early stop) | 0.33 |
+| none | 1 | agent | 0.5 | 1002 | 0 | 0.38 | 67 | 80 | 80 | yes / yes | - |
+| none | 1 | agent | 1 | 1002 | 0 | 0.55 | 80 | 106 | 106 | **no** / **no** | - |
+| none | 1 | agent | 2 | 535 | 0 | 1.94 | 146 | 329 | 329 | **no** / **no** (early stop) | - |
+| none | 1 | chat | 0.5 | 1000 | 68 | 0.40 | 63 | 65 | 65 | yes / yes | - |
+| none | 1 | chat | 1 | 1000 | 68 | 0.41 | 64 | 73 | 72 | yes / yes | - |
+| none | 1 | chat | 2 | 1000 | 68 | 0.41 | 72 | 80 | 80 | yes / yes | - |
+| none | 1 | chat | 4 | 1000 | 68 | 0.46 | 81 | 101 | 101 | **no** / **no** | - |
+| none | 2 | agent | 0.5 | 1002 | 0 | 0.34 | 67 | 77 | 77 | yes / yes | - |
+| none | 2 | agent | 1 | 1002 | 0 | 0.47 | 77 | 101 | 101 | **no** / **no** | - |
+| none | 2 | agent | 2 | 600 | 0 | 1.48 | 144 | 317 | 317 | **no** / **no** (early stop) | - |
+| none | 2 | chat | 0.5 | 1000 | 68 | 0.40 | 63 | 65 | 65 | yes / yes | - |
+| none | 2 | chat | 1 | 1000 | 68 | 0.41 | 64 | 72 | 72 | yes / yes | - |
+| none | 2 | chat | 2 | 1000 | 68 | 0.41 | 72 | 79 | 79 | yes / yes | - |
+| none | 2 | chat | 4 | 1000 | 68 | 0.45 | 80 | 99 | 100 | yes / yes | - |
+| none | 2 | chat | 6 | 826 | 54 | 0.78 | 92 | 120 | 121 | **no** / **no** (early stop) | - |
+| none | 3 | agent | 0.5 | 1002 | 0 | 0.38 | 68 | 79 | 79 | yes / yes | - |
+| none | 3 | agent | 1 | 1002 | 0 | 0.52 | 79 | 104 | 104 | **no** / **no** | - |
+| none | 3 | agent | 2 | 533 | 0 | 1.76 | 146 | 335 | 335 | **no** / **no** (early stop) | - |
+| none | 3 | chat | 0.5 | 1000 | 68 | 0.39 | 62 | 65 | 65 | yes / yes | - |
+| none | 3 | chat | 1 | 1000 | 68 | 0.40 | 64 | 72 | 72 | yes / yes | - |
+| none | 3 | chat | 2 | 1000 | 68 | 0.40 | 72 | 79 | 79 | yes / yes | - |
+| none | 3 | chat | 4 | 1000 | 68 | 0.48 | 80 | 99 | 99 | yes / yes | - |
+| none | 3 | chat | 6 | 830 | 54 | 0.76 | 92 | 122 | 121 | **no** / **no** (early stop) | - |
+
+## Highest rate passing every lower rate, per repeat (all / >=8 tok)
+
+| Config | Workload | Rep | Capacity, all | Capacity, >=8 tok |
+|---|---|---|---|---|
+| ngram | agent | 1 | 1.0 | 1.0 |
+| ngram | agent | 2 | 1.0 | 1.0 |
+| ngram | agent | 3 | 1.0 | 1.0 |
+| ngram | chat | 1 | 2.0 | 2.0 |
+| ngram | chat | 2 | 2.0 | 2.0 |
+| ngram | chat | 3 | 2.0 | 2.0 |
+| none | agent | 1 | 0.5 | 0.5 |
+| none | agent | 2 | 0.5 | 0.5 |
+| none | agent | 3 | 0.5 | 0.5 |
+| none | chat | 1 | 2.0 | 2.0 |
+| none | chat | 2 | 4.0 | 4.0 |
+| none | chat | 3 | 4.0 | 4.0 |

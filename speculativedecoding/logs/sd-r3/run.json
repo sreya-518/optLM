@@ -1,0 +1,20 @@
+{
+ "run": "sd-r3",
+ "created": "2026-11-28 17:33:11 UTC",
+ "host": "sd-l4b",
+ "zone": "us-east4-a",
+ "gpu": "NVIDIA L4, 580.178.04, 23034 MiB",
+ "vllm": "0.31.0",
+ "torch": "2.13.0",
+ "model": "unsloth/Llama-3.1-8B-Instruct",
+ "bundle_files_sha256": {
+  "chat.jsonl": "bf9549202a03309c491ff399f69c4c9e46d622e0142725ce5f26269f4229b095",
+  "agent.jsonl": "64910f42d125d11a8b7999b777eb854963b93cf3d4ed9b0f699cfcc6a426d861",
+  "arrivals.json": "2d3496833b627ecff3b36ab02124ab0d1b847a4d34ac2ee3e2585ef81abbcd0e"
+ },
+ "bundle_id_expected": "0f0d868b26c7c5a1c5aebc73dcf68bb5ba78fbcdd3af8fb01fde3b40e82a43da",
+ "slo": {
+  "ttft_p99_s": 2.0,
+  "tpot_p99_s": 0.1
+ }
+}
