@@ -69,9 +69,23 @@ case "$1" in
     }
     prepared=" "
     create_error=$(mktemp); trap 'rm -f "$create_error"' EXIT
-    for provisioning in ${GCP_PROVISIONING:-STANDARD SPOT}; do   # GCP_PROVISIONING=STANDARD: never fall back to spot
+    # When every zone of a region fails, the NAT router this create made there is deleted before
+    # moving on (the project allows only 10 routers). Routers that existed before are left alone.
+    # ZONES must list each region's zones next to each other.
+    drop_nat() {
+      [[ -z "$1" || "$preexisting" == *" $1 "* || "$prepared" != *" $1 "* ]] && return 0
+      echo "No L4 in $1; deleting its NAT router"
+      if "${GCLOUD[@]}" compute routers delete nat-r --region="$1" -q; then prepared=${prepared/ $1 / }
+      else echo "Warning: could not delete nat-r in $1; delete it by hand after this create." >&2; fi
+    }
+    preexisting=" $("${GCLOUD[@]}" compute routers list --filter='name=nat-r' --format='value(region.basename())' | tr '\n' ' ')"
+    passes=(${GCP_PROVISIONING:-STANDARD SPOT})
+    for provisioning in "${passes[@]}"; do   # GCP_PROVISIONING=STANDARD: never fall back to spot
+      prev_region=""
       for zone in $ZONES; do
         region=${zone%-*}
+        [[ "$region" != "$prev_region" ]] && drop_nat "$prev_region"
+        prev_region=$region
         if [[ "$prepared" != *" $region "* ]]; then prepare_region "$region"; prepared+="$region "; fi
         echo "Trying $provisioning L4 in $zone..."
         if "${GCLOUD[@]}" compute instances create "$VM" --zone="$zone" \
@@ -90,6 +104,7 @@ case "$1" in
             exit "$status"; fi
         fi
       done
+      drop_nat "$prev_region"
     done
     echo "No L4 available in any listed zone right now; retry later." >&2; exit 1
     ;;
