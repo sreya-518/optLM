@@ -1,0 +1,20 @@
+{
+  "config": {
+    "workload": "chat",
+    "mode": "hf",
+    "label": "hf-b8",
+    "batch_size": 8,
+    "repeat": 0
+  },
+  "capacity": null,
+  "first_fail": 8.0,
+  "at_grid_ceiling": false,
+  "below_min_rate": true,
+  "trials": [
+    {
+      "rate": 8.0,
+      "meets_slo": false,
+      "units": 200
+    }
+  ]
+}

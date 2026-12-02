@@ -42,7 +42,9 @@ chat requests or 40 agent sessions. A trial stops early once its p99 TTFT is
 certain to exceed 2 s (for 200 requests, the third request over 2 s), so the
 verdict always equals a full run's. Continuous and static batch 16 ran 3 times
 each (static batch 8 and 32 once); p99 values at capacity carry bootstrap 95%
-confidence intervals.
+confidence intervals. To complete the team's rate grid, the continuous runs were
+extended on Dec 2 with the grid rates above capacity (chat 6 and 8, agent 2, 4, 6
+and 8): 3 repeats each, whole workload, no early stop.
 
 **Hugging Face baseline.** A plain Transformers server (`hf_server.py`): left-padded
 static batches in which every row decodes until the longest request finishes, one
@@ -98,9 +100,10 @@ in-between rates. Recomputed from the same trials, with no new runs:
 | Agent | Static, batch 8 / 16 / 32 | none (fails at 0.5) | more than 27.34 | — |
 
 - The next grid rate fails on TPOT in every repeat: chat at 4 requests/s (p99 TPOT
-  104, 108, 105 ms) and agent at 1 session/s (108, 110, 109 ms). Rates 6 and 8 are
-  therefore not reached. The in-between rates in the table above (3–3.5 requests/s,
-  0.75–0.875 sessions/s) are what raise capacity to 3.33 and 0.79.
+  104, 108, 105 ms) and agent at 1 session/s (108, 110, 109 ms). Every higher grid
+  rate (chat 6 and 8, agent 2–8) fails too, in all 3 repeats (section 2). The
+  in-between rates in the table above (3–3.5 requests/s, 0.75–0.875 sessions/s) are
+  what raise capacity to 3.33 and 0.79.
 - **Cross-check:** these match the prefix-caching workstream's cache-on results for
   the same full setup exactly: chat 2 requests/s at $0.623 and agent 0.5 sessions/s
   at $3.507 per million output tokens.
@@ -120,7 +123,26 @@ TTFT stays near 0.5 s at every rate tested, a quarter of the target. Time per
 token rises with load and crosses 100 ms first, so **TPOT sets capacity** on both
 workloads. Capacity sits right at that crossing, which is why repeats differ by one
 bisection step (chat rate 3.5 passed at 97 ms twice and failed at 102 ms once).
-No trial preempted a request, and KV cache usage peaked at 74–82% at chat capacity.
+No trial at or below capacity preempted a request, and KV cache usage peaked at
+74–82% at chat capacity.
+
+**Above capacity.** The grid rates past capacity, 3 repeats each (mean ± sd):
+
+| Workload | Rate | p99 TTFT (s) | p99 TPOT (ms) | Output tokens/s | Preempted requests | Peak running |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chat | 6 | 25.5 ± 0.8 | 226 ± 38 | 722 ± 2 | 359–368 | 123–126 |
+| Chat | 8 | 64.6 ± 0.4 | 371 ± 22 | 734 ± 3 | 715–778 | 120–127 |
+| Agent | 2 | 11.5 ± 0.2 | 403 ± 13 | 123.0 ± 0.8 | 2–5 | 59–60 |
+| Agent | 4 | 21.5 ± 0.2 | 431 ± 7 | 114.4 ± 0.2 | 3–5 | 69–72 |
+| Agent | 6 | 24.7 ± 0.1 | 463 ± 2 | 113.7 ± 0.2 | 5–6 | 83–84 |
+| Agent | 8 | 26.6 ± 0.3 | 468 ± 7 | 112.4 ± 0.3 | 3–9 | 97–101 |
+
+In every one of these trials the KV cache fills completely, so vLLM preempts
+running requests and recomputes them later. Output levels off at about 730 tokens/s
+on chat and 112–123 on agent traffic: the GPU's ceiling with this memory budget. At
+that ceiling a chat token would cost $0.27 per million, but first tokens take
+26–65 s. Just past chat capacity, at rate 4, the KV cache reached 93–95% without
+preemption; there TPOT alone fails.
 
 ## 3. Cost at full load, against a plain Hugging Face server
 
@@ -143,7 +165,9 @@ ignored:
   2.0× further.
 - **Scheduling (vLLM static → continuous): 6.0× cheaper.**
 - **Total: 12× cheaper.** At 8 requests/s continuous vLLM still had spare capacity,
-  so its figure is a lower bound on the saving.
+  so its figure is a lower bound on the saving. On the whole workload at 8
+  requests/s (section 2) it reaches 734 output tokens/s, $0.27 per million; that run
+  uses different requests, so it is not part of this comparison.
 - The first 200 requests have output lengths like the full set (mean 173 vs. 168
   tokens; p90 415 vs. 414) and somewhat shorter prompts (mean 89 vs. 107 tokens).
 
@@ -169,11 +193,11 @@ median time per token from 62 ms to 81 ms, while output tokens per second rose 7
 
 | | |
 | --- | --- |
-| GPU time for the kept runs | 22 sweeps, 7.1 hours of measurement on one L4, plus 1–2 minutes of model loading per sweep; setup, smoke tests and the pilot came on top |
+| GPU time for the kept runs | 40 sweeps, about 8.5 hours of measurement on one L4, plus 1–2 minutes of model loading per sweep; setup, smoke tests and the pilot came on top |
 | Longest runs | Chat continuous, about 78 minutes per repeat (1,000 requests at each grid rate); agent continuous, about 21 minutes per repeat |
 | GPU memory (vLLM) | Model weights 15.0 GiB, KV cache fixed at 3.19 GiB (26,112 tokens), out of 21.8 GiB free on the L4 |
 | GPU memory (Hugging Face) | Not recorded; model weights take the same 15.0 GiB |
-| Credits spent | $12.29 of Sreya's $100 GCP education credits (November 1–22: VM, disk and network), $0 paid out of pocket |
+| Credits spent | $12.29 of Sreya's $100 GCP education credits (November 1–22: VM, disk and network), $0 paid out of pocket; the Dec 2 runs (about 1.5 VM-hours) come on top |
 
 **Estimated serving cost** with continuous batching at capacity: $0.39 per million
 output tokens ($0.066 per 1,000 requests) for chat and $2.28 per million ($0.053
@@ -186,7 +210,7 @@ per token rises as the GPU sits partly idle.
 - **The gate adds no measurable cost.** At chat rate 4, through the gate vs. direct
   to vLLM: 580.0 vs. 580.2 output tokens/s, p99 TPOT 109.0 vs. 108.5 ms, p99 TTFT
   0.52 vs. 0.49 s.
-- **One server error in about 34,000 requests.** At chat rate 4, repeat 2, one request
+- **One server error in about 52,000 requests.** At chat rate 4, repeat 2, one request
   got a 502: the gate reused a connection just as vLLM's 5 s keep-alive timeout
   closed it. That trial fails on TPOT anyway, so no verdict changes. The gate now
   closes idle connections after 1 s and retries once before any response; the
@@ -227,5 +251,7 @@ python -m contbatching.report contbatching/results --markdown contbatching/resul
 python -m contbatching.plots --results contbatching/results --fullload contbatching/results-fullload
 ```
 
-Raw trial files stay out of Git (they are large and keyed to LMSYS conversation
-IDs); `figures/trials.csv` holds one row of summary statistics per trial.
+Every trial file is in Git under `contbatching/results*/`: timings, token counts,
+metric samples and LMSYS conversation IDs, with no prompt or output text. The
+plots script adds the `results-rate*` folders automatically, and
+`figures/trials.csv` holds one row of summary statistics per trial.

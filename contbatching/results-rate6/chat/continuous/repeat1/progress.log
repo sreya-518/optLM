@@ -1,0 +1,4 @@
+15:49:07 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+15:49:07 Trial chat continuous rate=6 (1000 units, rescaled schedule)
+15:53:17   -> FAIL | p99 TTFT 25.64s | p99 TPOT 208 ms | 723.3 tok/s | $/M tok 0.273
+15:53:17 Sweep done: capacity=None, first fail=6.0; results in contbatching/results-rate6/chat/continuous/repeat1

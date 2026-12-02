@@ -1,0 +1,30 @@
+{
+  "config": {
+    "workload": "chat",
+    "mode": "static",
+    "label": "static-b16",
+    "batch_size": 16,
+    "repeat": 2
+  },
+  "capacity": null,
+  "first_fail": 0.125,
+  "at_grid_ceiling": false,
+  "below_min_rate": true,
+  "trials": [
+    {
+      "rate": 0.5,
+      "meets_slo": false,
+      "units": 1000
+    },
+    {
+      "rate": 0.25,
+      "meets_slo": false,
+      "units": 200
+    },
+    {
+      "rate": 0.125,
+      "meets_slo": false,
+      "units": 200
+    }
+  ]
+}

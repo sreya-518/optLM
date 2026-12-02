@@ -1,0 +1,16 @@
+16:56:53 Waiting for port 8012 to be released by the previous server
+16:56:58 Waiting for port 8012 to be released by the previous server
+16:57:03 Waiting for port 8012 to be released by the previous server
+16:57:08 Waiting for port 8012 to be released by the previous server
+16:57:13 Waiting for port 8012 to be released by the previous server
+16:57:18 Waiting for port 8012 to be released by the previous server
+16:57:23 Waiting for port 8012 to be released by the previous server
+16:57:28 Waiting for port 8012 to be released by the previous server
+16:57:33 Waiting for port 8012 to be released by the previous server
+16:57:38 Waiting for port 8012 to be released by the previous server
+16:57:43 Waiting for port 8012 to be released by the previous server
+16:57:48 Waiting for port 8012 to be released by the previous server
+16:58:46 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+16:58:46 Trial chat continuous rate=8 (200 units)
+17:00:23   -> FAIL | p99 TTFT 0.50s | p99 TPOT 107 ms | 437.1 tok/s | $/M tok 0.451
+17:00:23 Sweep done: capacity=None, first fail=8.0; results in contbatching/results-fullload/chat/continuous/repeat0

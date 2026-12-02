@@ -1,0 +1,14 @@
+21:29:41 Gate ready: policy=static batch_size=16 at http://127.0.0.1:8013
+21:29:41 Trial agent static-b16 rate=0.5 (200 units)
+21:30:37 Early stop: 15/1002 requests over 2 s TTFT; p99 must fail
+21:30:37   -> FAIL | p99 TTFT 7.68s | p99 TPOT 74 ms | 30.2 tok/s | $/M tok n/a (early stop)
+21:30:37 Trial agent static-b16 rate=0.25 (40 units, rescaled schedule)
+21:31:34 Early stop: 5/200 requests over 2 s TTFT; p99 must fail
+21:31:34   -> FAIL | p99 TTFT 2.08s | p99 TPOT 72 ms | 15.3 tok/s | $/M tok n/a (early stop)
+21:31:34 Trial agent static-b16 rate=0.125 (40 units, rescaled schedule)
+21:34:03 Early stop: 4/200 requests over 2 s TTFT; p99 must fail
+21:34:03   -> FAIL | p99 TTFT 4.15s | p99 TPOT 66 ms | 11.7 tok/s | $/M tok n/a (early stop)
+21:34:03 Trial agent static-b16 rate=0.0625 (40 units, rescaled schedule)
+21:38:50 Early stop: 3/200 requests over 2 s TTFT; p99 must fail
+21:38:50   -> FAIL | p99 TTFT 2.96s | p99 TPOT 65 ms | 7.0 tok/s | $/M tok n/a (early stop)
+21:38:51 Sweep done: capacity=None, first fail=0.0625; results in contbatching/results/agent/static-b16/repeat1

@@ -1,0 +1,35 @@
+{
+  "config": {
+    "workload": "agent",
+    "mode": "continuous",
+    "label": "continuous",
+    "batch_size": null,
+    "repeat": 1
+  },
+  "capacity": 0.875,
+  "first_fail": 1,
+  "at_grid_ceiling": false,
+  "below_min_rate": false,
+  "trials": [
+    {
+      "rate": 0.5,
+      "meets_slo": true,
+      "units": 200
+    },
+    {
+      "rate": 1,
+      "meets_slo": false,
+      "units": 200
+    },
+    {
+      "rate": 0.75,
+      "meets_slo": true,
+      "units": 200
+    },
+    {
+      "rate": 0.875,
+      "meets_slo": true,
+      "units": 200
+    }
+  ]
+}

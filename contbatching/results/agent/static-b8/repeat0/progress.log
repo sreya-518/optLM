@@ -1,0 +1,27 @@
+20:22:26 Waiting for port 8012 to be released by the previous server
+20:22:31 Waiting for port 8012 to be released by the previous server
+20:22:36 Waiting for port 8012 to be released by the previous server
+20:22:41 Waiting for port 8012 to be released by the previous server
+20:22:46 Waiting for port 8012 to be released by the previous server
+20:22:51 Waiting for port 8012 to be released by the previous server
+20:22:56 Waiting for port 8012 to be released by the previous server
+20:23:01 Waiting for port 8012 to be released by the previous server
+20:23:06 Waiting for port 8012 to be released by the previous server
+20:23:11 Waiting for port 8012 to be released by the previous server
+20:23:16 Waiting for port 8012 to be released by the previous server
+20:23:21 Waiting for port 8012 to be released by the previous server
+20:23:26 Waiting for port 8012 to be released by the previous server
+20:24:25 Gate ready: policy=static batch_size=8 at http://127.0.0.1:8013
+20:24:25 Trial agent static-b8 rate=0.5 (200 units)
+20:25:19 Early stop: 12/1002 requests over 2 s TTFT; p99 must fail
+20:25:19   -> FAIL | p99 TTFT 7.60s | p99 TPOT 74 ms | 29.7 tok/s | $/M tok n/a (early stop)
+20:25:19 Trial agent static-b8 rate=0.25 (40 units, rescaled schedule)
+20:26:16 Early stop: 4/200 requests over 2 s TTFT; p99 must fail
+20:26:16   -> FAIL | p99 TTFT 1.50s | p99 TPOT 70 ms | 15.3 tok/s | $/M tok n/a (early stop)
+20:26:16 Trial agent static-b8 rate=0.125 (40 units, rescaled schedule)
+20:28:45 Early stop: 4/200 requests over 2 s TTFT; p99 must fail
+20:28:45   -> FAIL | p99 TTFT 4.14s | p99 TPOT 65 ms | 11.7 tok/s | $/M tok n/a (early stop)
+20:28:45 Trial agent static-b8 rate=0.0625 (40 units, rescaled schedule)
+20:33:31 Early stop: 3/200 requests over 2 s TTFT; p99 must fail
+20:33:31   -> FAIL | p99 TTFT 3.21s | p99 TPOT 65 ms | 7.0 tok/s | $/M tok n/a (early stop)
+20:33:31 Sweep done: capacity=None, first fail=0.0625; results in contbatching/results/agent/static-b8/repeat0
