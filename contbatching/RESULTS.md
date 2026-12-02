@@ -10,7 +10,10 @@ target. Static batching never meets the target, even at the lowest rates tested,
 so it costs at least **23.8× more on chat** and **11.9× more on agent traffic**. With
 latency ignored and every system fully busy, continuous vLLM is **12× cheaper than
 a plain Hugging Face server**: about 2× comes from vLLM's engine and about 6× from
-continuous batching itself.
+continuous batching itself. Under the team's grid-only capacity rule, used to
+compare techniques across workstreams, the same runs give **$0.62 on chat** and
+**$3.51 on agent traffic**, and static batching still never meets the target
+([details](#under-the-teams-capacity-rule)).
 
 ## Setup
 
@@ -80,6 +83,34 @@ for over a minute. Under static batching, a request that arrives while a batch i
 running waits for that whole batch to finish. At 0.125 chat requests/s, 5 of the
 first 9 requests waited more than 2 s in the gate before reaching the GPU (median
 2.1 s, longest 9.2 s), while the p99 target allows only 1% of requests over 2 s.
+
+### Under the team's capacity rule
+
+To compare techniques across workstreams, the team reports capacity as the highest
+grid rate (0.5, 1, 2, 4, 6, 8) that passes along with every lower grid rate, with no
+in-between rates. Recomputed from the same trials, with no new runs:
+
+| Workload | Configuration | Capacity per repeat | $ per million output tokens | $ per 1,000 requests |
+| --- | --- | --- | ---: | ---: |
+| Chat | Continuous | 2, 2, 2 requests/s | 0.62 | 0.105 |
+| Chat | Static, batch 8 / 16 / 32 | none (fails at 0.5) | more than 9.40 | — |
+| Agent | Continuous | 0.5, 0.5, 0.5 sessions/s | 3.51 | 0.081 |
+| Agent | Static, batch 8 / 16 / 32 | none (fails at 0.5) | more than 27.34 | — |
+
+- The next grid rate fails on TPOT in every repeat: chat at 4 requests/s (p99 TPOT
+  104, 108, 105 ms) and agent at 1 session/s (108, 110, 109 ms). Rates 6 and 8 are
+  therefore not reached. The in-between rates in the table above (3–3.5 requests/s,
+  0.75–0.875 sessions/s) are what raise capacity to 3.33 and 0.79.
+- **Cross-check:** these match the prefix-caching workstream's cache-on results for
+  the same full setup exactly: chat 2 requests/s at $0.623 and agent 0.5 sessions/s
+  at $3.507 per million output tokens.
+- Chat rate 4 sits at the edge of the target. The speculative-decoding
+  workstream's spec-off runs passed it in two of three repeats (p99 TPOT 99–100 ms);
+  that workstream's TPOT definition differs slightly, and the team has yet to fix one.
+- Against static batching's lower bound, continuous batching is at least 15.0×
+  cheaper on chat (at least 93%) and 7.7× on agent traffic (at least 87%). The static
+  bounds come from rates below the grid (0.125 and 0.0625), which this rule does
+  not test.
 
 ## 2. What limits continuous batching
 
