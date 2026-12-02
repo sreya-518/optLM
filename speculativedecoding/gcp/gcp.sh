@@ -69,7 +69,7 @@ case "$1" in
     }
     prepared=" "
     create_error=$(mktemp); trap 'rm -f "$create_error"' EXIT
-    for provisioning in STANDARD SPOT; do
+    for provisioning in ${GCP_PROVISIONING:-STANDARD SPOT}; do   # GCP_PROVISIONING=STANDARD: never fall back to spot
       for zone in $ZONES; do
         region=${zone%-*}
         if [[ "$prepared" != *" $region "* ]]; then prepare_region "$region"; prepared+="$region "; fi
