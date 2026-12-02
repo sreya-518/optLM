@@ -3,6 +3,9 @@
     python -m contbatching.plots --results contbatching/results \
         --fullload contbatching/results-fullload --out contbatching/figures
 
+Grid rates above capacity (contbatching/results-rate*) are added to the latency
+chart and trials.csv automatically when those folders exist.
+
 Reads only the saved trial files (no GPU). Writes PNGs plus trials.csv, one row
 of summary statistics per trial (no prompts or request IDs).
 """
@@ -15,6 +18,7 @@ import statistics
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402,F401
 
 # Light-mode chart tokens (the dataviz reference palette; first three slots validate all-pairs).
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
@@ -118,10 +122,10 @@ def cost_at_slo(trials, sweeps, bundle_dir, price, out):
 
 
 # ---------------------------------------------------------------- figure 2
-def latency_vs_load(trials, sweeps, out):
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6), sharex="col")
+def latency_vs_load(trials, sweeps, out, extra=()):
+    fig, axes = plt.subplots(2, 2, figsize=(9, 6.4), sharex="col")
     for col, (workload, unit) in enumerate((("chat", "requests per second"), ("agent", "sessions per second"))):
-        group = [t for t in trials if t["workload"] == workload and t["label"] == "continuous"]
+        group = [t for t in list(trials) + list(extra) if t["workload"] == workload and t["label"] == "continuous"]
         rates = sorted({t["rate"] for t in group})
         caps = [s["capacity"] for (w, l, _), s in sweeps.items() if w == workload and l == "continuous"]
         for row, (key, scale, target, name) in enumerate((("ttft_p99_s", 1, 2.0, "p99 time to first token (s)"),
@@ -132,12 +136,22 @@ def latency_vs_load(trials, sweeps, out):
             means = [statistics.mean(t["summary"][key] * scale for t in group if t["rate"] == r) for r in rates]
             ax.plot(rates, means, color=CONTINUOUS, linewidth=2, solid_capstyle="round")
             ax.axhline(target, color=INK2, linewidth=1)
-            ax.text(rates[0], target, f"  target {target:g}{' s' if row == 0 else ' ms'}", va="bottom", color=INK2,
-                    fontsize=8.5)
-            ax.set_ylim(0, target * (1.25 if row == 1 else 1.15))
+            ax.text(rates[-1], target, f"target {target:g}{' s' if row == 0 else ' ms'} ", va="bottom", ha="right",
+                    color=INK2, fontsize=8.5)
+            # Log scale: past capacity, latency grows by orders of magnitude.
+            ax.set_yscale("log")
+            ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+            ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+            low = 0.2 if row == 0 else 40
+            top = max(m for m in means) * 1.8
+            ax.set_ylim(low, top)
+            ticks = (0.5, 1, 2, 5, 10, 20, 50) if row == 0 else (50, 100, 200, 400)
+            ax.set_yticks([v for v in ticks if low <= v <= top])
+            ax.set_xticks([r for r in rates if r in (0.5, 1, 2, 4, 6, 8)])
+            ax.set_xticklabels([f"{r:g}" for r in rates if r in (0.5, 1, 2, 4, 6, 8)])
+            ax.axvline(statistics.mean(caps), color=MUTED, linewidth=1)
             if row == 1:
-                ax.axvline(statistics.mean(caps), color=MUTED, linewidth=1)
-                ax.text(statistics.mean(caps), target * 0.08, f" capacity {statistics.mean(caps):.2f}",
+                ax.text(statistics.mean(caps), low * 1.15, f" capacity {statistics.mean(caps):.2f}",
                         color=INK2, fontsize=8.5)
                 ax.set_xlabel(unit)
             ax.set_ylabel(name)
@@ -147,9 +161,10 @@ def latency_vs_load(trials, sweeps, out):
                  fontweight="bold", color=INK)
     fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     finish(fig, out / "latency_vs_load.png",
-           "Dots: each of 3 repeats; line: mean. Time to first token stays far below 2 s; time per token reaches "
-           "100 ms first, so it sets capacity. Static batching is not shown: every static trial stopped early "
-           "because its p99 time to first token was certain to exceed 2 s.")
+           "Dots: each of 3 repeats; line: mean; log scale. Below capacity, time to first token stays far below 2 s "
+           "and time per token reaches 100 ms first, so it sets capacity. Well above capacity the KV cache fills, "
+           "vLLM preempts requests and both latencies jump. Static batching is not shown: every static trial stopped "
+           "early because its p99 time to first token was certain to exceed 2 s.")
 
 
 # ---------------------------------------------------------------- figure 3
@@ -229,14 +244,14 @@ def step_time(trials, full, out):
            "prefill adds time.")
 
 
-def write_csv(trials, full, out):
+def write_csv(trials, full, out, extra=()):
     keys = ["planned_requests", "successful_requests", "errors", "aborted", "meets_slo", "ttft_p50_s", "ttft_p99_s",
             "tpot_p50_s", "tpot_p99_s", "out_tokens_per_s", "usd_per_million_output_tokens", "running_mean",
             "running_peak", "kv_usage_peak_fraction", "preemptions", "wall_s"]
     with (out / "trials.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["set", "workload", "config", "repeat", "rate", "rate_unit"] + keys)
-        for name, group in (("capacity", trials), ("full-load", full)):
+        for name, group in (("capacity", trials), ("above-capacity grid rates", extra), ("full-load", full)):
             for t in group:
                 writer.writerow([name, t["workload"], t["label"], t["repeat"], t["rate"], t["rate_unit"]] +
                                 [t["summary"].get(k) for k in keys])
@@ -254,12 +269,13 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     trials, sweeps = load(args.results)
     full, _ = load(args.fullload)
+    extra = [t for folder in sorted(args.results.parent.glob("results-rate*")) for t in load(folder)[0]]
     cost_at_slo(trials, sweeps, args.bundle, args.hourly_price, args.out)
-    latency_vs_load(trials, sweeps, args.out)
+    latency_vs_load(trials, sweeps, args.out, extra)
     fullload_cost(full, args.out)
     occupancy(full, args.out)
     step_time(trials, full, args.out)
-    write_csv(trials, full, args.out)
+    write_csv(trials, full, args.out, extra)
 
 
 if __name__ == "__main__":
