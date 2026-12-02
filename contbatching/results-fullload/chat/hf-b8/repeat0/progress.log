@@ -1,0 +1,4 @@
+16:12:36 Hugging Face baseline ready: static batch size 8 at http://127.0.0.1:8020
+16:12:36 Trial chat hf-b8 rate=8 (200 units)
+16:30:59   -> FAIL | p99 TTFT 1016.30s | p99 TPOT 109 ms | 32.0 tok/s | $/M tok 6.162
+16:30:59 Sweep done: capacity=None, first fail=8.0; results in contbatching/results-fullload/chat/hf-b8/repeat0

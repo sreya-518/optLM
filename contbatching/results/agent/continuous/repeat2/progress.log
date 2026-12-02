@@ -1,0 +1,10 @@
+22:32:30 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+22:32:30 Trial agent continuous rate=0.5 (200 units)
+22:39:41   -> PASS | p99 TTFT 0.39s | p99 TPOT 81 ms | 56.2 tok/s | $/M tok 3.508
+22:39:41 Trial agent continuous rate=1 (200 units)
+22:43:36   -> FAIL | p99 TTFT 0.50s | p99 TPOT 109 ms | 107.4 tok/s | $/M tok 1.837
+22:43:36 Trial agent continuous rate=0.75 (200 units, rescaled schedule)
+22:48:36   -> PASS | p99 TTFT 0.45s | p99 TPOT 91 ms | 82.5 tok/s | $/M tok 2.390
+22:48:36 Trial agent continuous rate=0.875 (200 units, rescaled schedule)
+22:52:58   -> FAIL | p99 TTFT 0.53s | p99 TPOT 102 ms | 95.2 tok/s | $/M tok 2.072
+22:52:59 Sweep done: capacity=0.75, first fail=0.875; results in contbatching/results/agent/continuous/repeat2

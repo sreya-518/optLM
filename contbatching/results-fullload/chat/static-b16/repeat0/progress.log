@@ -1,0 +1,4 @@
+16:48:39 Gate ready: policy=static batch_size=16 at http://127.0.0.1:8013
+16:48:39 Trial chat static-b16 rate=8 (200 units)
+16:56:52   -> FAIL | p99 TTFT 423.78s | p99 TPOT 96 ms | 72.7 tok/s | $/M tok 2.712
+16:56:53 Sweep done: capacity=None, first fail=8.0; results in contbatching/results-fullload/chat/static-b16/repeat0

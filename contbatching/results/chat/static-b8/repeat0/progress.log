@@ -1,0 +1,11 @@
+01:27:24 Gate ready: policy=static batch_size=8 at http://127.0.0.1:8013
+01:27:24 Trial chat static-b8 rate=0.5 (1000 units)
+01:28:10 Early stop: 11/1000 requests over 2 s TTFT; p99 must fail
+01:28:10   -> FAIL | p99 TTFT 9.19s | p99 TPOT 64 ms | 5.7 tok/s | $/M tok n/a (early stop)
+01:28:10 Trial chat static-b8 rate=0.25 (200 units, rescaled schedule)
+01:29:08 Early stop: 5/200 requests over 2 s TTFT; p99 must fail
+01:29:08   -> FAIL | p99 TTFT 9.04s | p99 TPOT 63 ms | 13.1 tok/s | $/M tok n/a (early stop)
+01:29:08 Trial chat static-b8 rate=0.125 (200 units, rescaled schedule)
+01:30:45 Early stop: 5/200 requests over 2 s TTFT; p99 must fail
+01:30:45   -> FAIL | p99 TTFT 8.91s | p99 TPOT 61 ms | 11.7 tok/s | $/M tok n/a (early stop)
+01:30:45 Sweep done: capacity=None, first fail=0.125; results in contbatching/results/chat/static-b8/repeat0

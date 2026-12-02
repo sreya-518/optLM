@@ -1,0 +1,20 @@
+01:30:46 Waiting for port 8012 to be released by the previous server
+01:30:51 Waiting for port 8012 to be released by the previous server
+01:30:56 Waiting for port 8012 to be released by the previous server
+01:31:01 Waiting for port 8012 to be released by the previous server
+01:31:06 Waiting for port 8012 to be released by the previous server
+01:31:11 Waiting for port 8012 to be released by the previous server
+01:31:16 Waiting for port 8012 to be released by the previous server
+01:31:21 Waiting for port 8012 to be released by the previous server
+01:31:26 Waiting for port 8012 to be released by the previous server
+01:32:25 Gate ready: policy=static batch_size=16 at http://127.0.0.1:8013
+01:32:26 Trial chat static-b16 rate=0.5 (1000 units)
+01:33:12 Early stop: 11/1000 requests over 2 s TTFT; p99 must fail
+01:33:12   -> FAIL | p99 TTFT 9.20s | p99 TPOT 65 ms | 5.7 tok/s | $/M tok n/a (early stop)
+01:33:12 Trial chat static-b16 rate=0.25 (200 units, rescaled schedule)
+01:34:10 Early stop: 5/200 requests over 2 s TTFT; p99 must fail
+01:34:10   -> FAIL | p99 TTFT 9.05s | p99 TPOT 63 ms | 13.1 tok/s | $/M tok n/a (early stop)
+01:34:10 Trial chat static-b16 rate=0.125 (200 units, rescaled schedule)
+01:35:47 Early stop: 5/200 requests over 2 s TTFT; p99 must fail
+01:35:47   -> FAIL | p99 TTFT 8.91s | p99 TPOT 63 ms | 11.7 tok/s | $/M tok n/a (early stop)
+01:35:47 Sweep done: capacity=None, first fail=0.125; results in contbatching/results/chat/static-b16/repeat0

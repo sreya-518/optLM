@@ -1,0 +1,22 @@
+01:40:47 Waiting for port 8012 to be released by the previous server
+01:40:52 Waiting for port 8012 to be released by the previous server
+01:40:57 Waiting for port 8012 to be released by the previous server
+01:41:02 Waiting for port 8012 to be released by the previous server
+01:41:07 Waiting for port 8012 to be released by the previous server
+01:41:13 Waiting for port 8012 to be released by the previous server
+01:41:18 Waiting for port 8012 to be released by the previous server
+01:41:23 Waiting for port 8012 to be released by the previous server
+01:42:21 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+01:42:21 Trial chat continuous rate=0.5 (1000 units)
+02:16:24   -> PASS | p99 TTFT 0.39s | p99 TPOT 65 ms | 82.9 tok/s | $/M tok 2.380
+02:16:24 Trial chat continuous rate=1 (1000 units)
+02:33:48   -> PASS | p99 TTFT 0.43s | p99 TPOT 73 ms | 163.5 tok/s | $/M tok 1.206
+02:33:48 Trial chat continuous rate=2 (1000 units)
+02:42:56   -> PASS | p99 TTFT 0.41s | p99 TPOT 80 ms | 316.6 tok/s | $/M tok 0.623
+02:42:56 Trial chat continuous rate=4 (1000 units)
+02:48:01   -> FAIL | p99 TTFT 0.46s | p99 TPOT 104 ms | 582.5 tok/s | $/M tok 0.339
+02:48:01 Trial chat continuous rate=3 (1000 units, rescaled schedule)
+02:54:24   -> PASS | p99 TTFT 0.44s | p99 TPOT 93 ms | 459.4 tok/s | $/M tok 0.429
+02:54:24 Trial chat continuous rate=3.5 (1000 units, rescaled schedule)
+03:00:02   -> PASS | p99 TTFT 0.45s | p99 TPOT 97 ms | 524.0 tok/s | $/M tok 0.376
+03:00:02 Sweep done: capacity=3.5, first fail=4; results in contbatching/results/chat/continuous/repeat0

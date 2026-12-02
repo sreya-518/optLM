@@ -1,0 +1,45 @@
+{
+  "config": {
+    "workload": "chat",
+    "mode": "continuous",
+    "label": "continuous",
+    "batch_size": null,
+    "repeat": 2
+  },
+  "capacity": 3.5,
+  "first_fail": 4,
+  "at_grid_ceiling": false,
+  "below_min_rate": false,
+  "trials": [
+    {
+      "rate": 0.5,
+      "meets_slo": true,
+      "units": 1000
+    },
+    {
+      "rate": 1,
+      "meets_slo": true,
+      "units": 1000
+    },
+    {
+      "rate": 2,
+      "meets_slo": true,
+      "units": 1000
+    },
+    {
+      "rate": 4,
+      "meets_slo": false,
+      "units": 1000
+    },
+    {
+      "rate": 3.0,
+      "meets_slo": true,
+      "units": 1000
+    },
+    {
+      "rate": 3.5,
+      "meets_slo": true,
+      "units": 1000
+    }
+  ]
+}
