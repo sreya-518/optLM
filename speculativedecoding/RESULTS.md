@@ -19,9 +19,11 @@ and their interaction. C and P effects come from the other three shares.
 
 Validity: 120/120 trials, 0 failures, 0 gate upstream retries, p99 dispatch lateness ≤ 15 ms in every trial, and no
 vLLM preemptions at any passing rate. Six trials cut off by the VM's 4-hour stop were rerun from the start (`attempt-002`).
-Raw results (local, not in Git): `speculativedecoding/results/ablation/full/`. Regenerate the tables with
-`python3 -m ablations.report speculativedecoding/results/ablation/full --out <dir>` and
-`python3 speculativedecoding/analyze_ablation_tpot.py speculativedecoding/results/ablation/full`.
+All results in Git (no prompt or output text; scanned by `scan_logs.py`): `speculativedecoding/logs/ablation/`, with
+every trial (`full/`, `pilot/`), the team report (`report/summary.md`, `trials.csv`, `comparisons.csv`) and the
+two-definition TPOT table (`report/tpot_two_definitions.md`), exported by `speculativedecoding/export_ablation_logs.sh`.
+Regenerate the tables with `python3 -m ablations.report speculativedecoding/logs/ablation/full --out <dir>` and
+`python3 speculativedecoding/analyze_ablation_tpot.py speculativedecoding/logs/ablation/full`.
 
 ### Capacity and cost (identical in all 3 repeats)
 
