@@ -1,5 +1,88 @@
 # Speculative decoding results
 
+## Four-factor ablation: CPKS 1100, 1101, 1110, 1111 (Dec 2–3, 2026)
+
+This workstream's share of the team ablation (`ablations/README.md`): continuous batching (C) and the PagedAttention
+proxy (P) are **on** in all four configs, so this share measures **prefix caching (K)** and **n-gram speculation (S)**
+and their interaction. C and P effects come from the other three shares.
+
+**Setup.** The team's runner (`python -m ablations.run --person joshita`), unchanged, at commit `b95fedd`.
+
+| Parameter | Value |
+|---|---|
+| Hardware | One NVIDIA L4 (g2-standard-8, standard VM `sd-abl`, asia-northeast3-a), driver 580.178.04, vLLM 0.31.0. All 120 trials on this one host. |
+| Configs | 1100 (K off, S off), 1101 (S on), 1110 (K on), 1111 (K and S on). S = 4-token n-gram, prompt lookup 2–4. |
+| Trials | Whole workload per trial (1,000 chat requests, 1,002 agent sessions); rates 0.5, 1, 2, 4, 8 (req/s chat, sessions/s agent); **3 repeats**; every rate runs (no early stop) |
+| SLO | p99 TTFT ≤ 2 s and p99 TPOT ≤ 100 ms, no errors; capacity = highest passing tested rate (no config passed a rate above one it failed, so this equals the sd-r2 rule here) |
+| TPOT | Both definitions computed; they **never disagree** in this ablation (n-gram has no draft step to make short replies slow) |
+| Price | $0.71/hr (the runner's fixed L4 price) |
+
+Validity: 120/120 trials, 0 failures, 0 gate upstream retries, p99 dispatch lateness ≤ 15 ms in every trial, and no
+vLLM preemptions at any passing rate. Six trials cut off by the VM's 4-hour stop were rerun from the start (`attempt-002`).
+Raw results (local, not in Git): `speculativedecoding/results/ablation/full/`. Regenerate the tables with
+`python3 -m ablations.report speculativedecoding/results/ablation/full --out <dir>` and
+`python3 speculativedecoding/analyze_ablation_tpot.py speculativedecoding/results/ablation/full`.
+
+### Capacity and cost (identical in all 3 repeats)
+
+| Workload | 1100 | 1101 (+S) | 1110 (+K) | 1111 (+K+S) |
+|---|---|---|---|---|
+| Chat (req/s) | 2 | 2 | 2* | 2 |
+| Agent (sessions/s) | none (fails at 0.5) | none (fails at 0.5) | 0.5 | **1** |
+| Chat, $/M output tokens at capacity | $0.62 | $0.62 | $0.62 | $0.62 |
+| Agent, $/M output tokens at capacity | — | — | $3.51 | **$1.77** |
+
+\* 1110 fails 4 req/s by 0.1–2.8 ms (p99 TPOT 100.1, 102.8, 102.2 ms): at the edge of the SLO, like spec-off chat in sd-r2.
+
+### Chat: K helps under load, S costs a little, neither moves capacity
+
+Mean over repeats (n = 3). Meets SLO per repeat shown as y/n.
+
+| Rate (req/s) | p99 TPOT ms: 1100 / 1101 / 1110 / 1111 | p99 TTFT s: 1100 / 1101 / 1110 / 1111 | Meets SLO |
+|---|---|---|---|
+| 0.5 | 66 / 75 / 65 / 74 | 0.44 / 0.38 / 0.40 / 0.34 | all yyy |
+| 1 | 74 / 79 / 72 / 78 | 0.46 / 0.39 / 0.40 / 0.35 | all yyy |
+| 2 | 84 / 93 / 80 / 90 | 0.48 / 0.42 / 0.41 / 0.39 | all yyy |
+| 4 | **190** / **189** / **102** / **143** | **7.49** / **7.63** / 0.48 / 0.43 | all nnn |
+| 8 | **334** / **372** / **362** / **446** | **90** / **94** / **57** / **69** | all nnn |
+
+Acceptance (S on): 0.32. Prefix-cache hit rate (K on): 0.33. At 4 req/s, K removes the TTFT blow-up (7.5 → 0.5 s) and
+the preemptions (145 → 0 per trial) but TPOT stays just over the limit; adding S on top makes TPOT worse (102 → 143 ms).
+
+### Agent: K is required, and S doubles capacity only with K
+
+Mean over repeats (n = 3).
+
+| Rate (sessions/s) | p99 TPOT ms: 1100 / 1101 / 1110 / 1111 | p99 TTFT s: 1100 / 1101 / 1110 / 1111 | Meets SLO: 1100 / 1101 / 1110 / 1111 |
+|---|---|---|---|
+| 0.5 | **187** / **115** / 79 / 60 | 1.54 / 1.25 / 0.37 / 0.27 | nnn / nnn / yyy / yyy |
+| 1 | **397** / **382** / **107** / 74 | **7.35** / **3.85** / 0.49 / 0.39 | nnn / nnn / nnn / yyy |
+| 2 | **413** / **437** / **394** / **138** | **19.8** / **17.3** / **9.4** / 0.72 | all nnn |
+| 4–8 | 409–456 for all | 16.8–31.4 for all | all nnn |
+
+Acceptance (S on): 0.61. Prefix-cache hit rate (K on): 0.46 (1110), 0.53 (1111).
+
+### What it shows
+
+- **Prefix caching is what makes agent traffic servable.** Without K, no agent rate passes, even 0.5 sessions/s;
+  agent prompts resend the growing conversation, and K skips recomputing it (TTFT 1.54 → 0.37 s at 0.5).
+- **N-gram speculation pays on agents, but only on top of K.** With K it doubles capacity (0.5 → 1 session/s) and
+  halves cost ($3.51 → $1.77 /M tokens); without K it lowers TPOT (187 → 115 ms at 0.5) but not enough to pass.
+  This matches sd-r3 (n-gram 1 vs. off 0.5 sessions/s, $1.71 vs. $3.42) within 4% on cost.
+- **On chat neither factor moves capacity off 2 req/s.** S adds 5–10 ms p99 TPOT at every passing rate (acceptance
+  0.32 is too low to pay for verification), as in sd-r3. K keeps 4 req/s close (102 ms) but not passing.
+
+### Caveats
+
+1. Ran in asia-northeast3 (Seoul); sd-r2 and sd-r3 ran in US zones. Same GPU type, driver and vLLM version.
+2. Grid steps are coarse: chat capacity is "≥ 2, < 4 req/s" for every config, and 1110 misses 4 req/s by ≤ 2.8 ms.
+3. P is the runner's admission proxy (256 active sequences), not a separate KV-allocator implementation; see the README.
+4. Chat capacity here (2 for every config) is lower than sd-r2's spec-off 4 req/s (edge case there too); the setups differ
+   (same 26,112-token KV budget, but this runner adds the admission gate hop and its own warm-up, and ran on another
+   host), so compare across runs with care.
+
+---
+
 ## Runs sd-r2 and sd-r3: 1B draft and n-gram vs. off, team capacity rule (Nov 25–28, 2026)
 
 sd-r2 compares the 1B draft with spec off; sd-r3 compares n-gram with the same spec-off trials
