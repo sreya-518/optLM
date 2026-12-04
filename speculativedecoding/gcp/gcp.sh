@@ -28,6 +28,7 @@ esac
 GCP_PROJECT_ID=${GCP_PROJECT_ID:-coms4995-jg5150}
 VM=${GCP_VM_NAME:-sd-l4}
 GCP_ZONE=${GCP_ZONE:-us-central1-a}
+MACHINE=${GCP_MACHINE_TYPE:-g2-standard-8}   # g2-standard-8 = 1 L4; a2-highgpu-1g = 1 A100 40 GB (GPU comes with the type)
 # Zones tried by create, in order. L4 quota is 1 in each of these regions (check_setup.sh);
 # us-east4 / us-west4 / europe-west4 are where teammates' L4 VMs have landed. Override with GCP_ZONES.
 ZONES=${GCP_ZONES:-"us-east4-a us-east4-c us-west4-a us-west4-c us-central1-a us-central1-b us-central1-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b europe-west4-a europe-west4-b europe-west4-c europe-west1-b europe-west1-c"}
@@ -74,7 +75,7 @@ case "$1" in
     # ZONES must list each region's zones next to each other.
     drop_nat() {
       [[ -z "$1" || "$preexisting" == *" $1 "* || "$prepared" != *" $1 "* ]] && return 0
-      echo "No L4 in $1; deleting its NAT router"
+      echo "No $MACHINE in $1; deleting its NAT router"
       if "${GCLOUD[@]}" compute routers delete nat-r --region="$1" -q; then prepared=${prepared/ $1 / }
       else echo "Warning: could not delete nat-r in $1; delete it by hand after this create." >&2; fi
     }
@@ -87,9 +88,9 @@ case "$1" in
         [[ "$region" != "$prev_region" ]] && drop_nat "$prev_region"
         prev_region=$region
         if [[ "$prepared" != *" $region "* ]]; then prepare_region "$region"; prepared+="$region "; fi
-        echo "Trying $provisioning L4 in $zone..."
+        echo "Trying $provisioning $MACHINE in $zone..."
         if "${GCLOUD[@]}" compute instances create "$VM" --zone="$zone" \
-          --machine-type=g2-standard-8 --network=default --no-address \
+          --machine-type="$MACHINE" --network=default --no-address \
           --image-project=deeplearning-platform-release \
           --image-family=common-cu129-ubuntu-2204-nvidia-580 --boot-disk-size=150GB \
           --provisioning-model="$provisioning" --maintenance-policy=TERMINATE \
@@ -106,7 +107,7 @@ case "$1" in
       done
       drop_nat "$prev_region"
     done
-    echo "No L4 available in any listed zone right now; retry later." >&2; exit 1
+    echo "No $MACHINE available in any listed zone right now; retry later." >&2; exit 1
     ;;
   start|stop)
     "${GCLOUD[@]}" compute instances "$1" "$VM" --zone="$GCP_ZONE"

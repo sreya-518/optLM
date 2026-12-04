@@ -11,7 +11,7 @@ RUN=${RUN:-sd-r2}; PLAN=plan_${RUN//-/_}.sh
 MAX_RESTARTS=${MAX_RESTARTS:-6}
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 GCP() { bash "$ROOT/speculativedecoding/gcp/gcp.sh" "$@"; }
-P=(--project=coms4995-jg5150)
+P=(--project=${GCP_PROJECT_ID:-coms4995-jg5150})
 ZONE=$(gcloud "${P[@]}" compute instances list --filter="name=$GCP_VM_NAME" --format='value(zone.basename())')
 [[ -n "$ZONE" ]] || { echo "$GCP_VM_NAME not found" >&2; exit 1; }
 SSH=(--zone="$ZONE" --tunnel-through-iap)
@@ -49,7 +49,7 @@ while true; do
     now=$(gcloud "${P[@]}" compute instances describe "$GCP_VM_NAME" --zone="$ZONE" --format='value(status)' 2>/dev/null)
     if [[ "$now" == RUNNING || "$now" == STAGING || "$now" == PROVISIONING ]]; then
       restarts=$((restarts+1)); say "started (restart $restarts)"; sleep 90; run_plan
-    else say "start failed (likely no L4 free in $ZONE); retry in 10 min"
+    else say "start failed (likely no GPU free in $ZONE); retry in 10 min"
     fi
   else say "VM status: ${status:-unknown}"
   fi
