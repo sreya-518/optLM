@@ -53,3 +53,24 @@ Capacity uses the team grid rule (highest grid rate passing with every lower rat
    acceptance rates are not compared across engines; throughput and latency are.
 3. One configuration only (1111). Engine and GPU differences with techniques switched off are not measured.
 
+4. The answer depends on the price ratio between the GPUs; see below.
+
+## Price sensitivity
+
+H4 is the only hypothesis that compares two GPUs, so it is the only one whose answer can change with the
+hourly prices. The results above use list prices ($0.71 L4, $3.67 A100: ratio 5.2). What the runs actually
+cost was different ([`cost/GCP_SPEND.md`](../../cost/GCP_SPEND.md)). Same measurements (vLLM, CPKS 1111,
+$ per million output tokens at capacity), other prices:
+
+| Prices (L4 / A100, $/h) | A100 ÷ L4 | Chat: L4 vs. A100 | Agent: L4 vs. A100 |
+|---|---:|---|---|
+| List: 0.71 / 3.67 (used in all results) | 5.2 | **L4** 0.62 vs. ≤ 0.81 | **A100** 1.77 vs. ≤ 1.30 |
+| On-demand `g2-standard-8` in Iowa (the L4 machine we ran on): ≈ 0.85 / 3.67 | 4.3 | **L4** 0.74 vs. ≤ 0.81 | **A100** 2.12 vs. ≤ 1.30 |
+| Spot, as billed: 0.47 (Virginia) / 1.73 (Las Vegas) | 3.7 | **A100** 0.41 vs. ≤ 0.38 | **A100** 1.18 vs. ≤ 0.62 |
+| On-demand Seoul L4 1.10 / list A100 3.67 | 3.3 | **A100** 0.96 vs. ≤ 0.81 | **A100** 2.74 vs. ≤ 1.30 |
+
+- **Agents:** the A100 is cheaper at every price tried (26% to 52%), so this half of H4 does not depend on price.
+- **Chat:** the L4 is cheaper only while the A100 costs more than about 4 L4s per hour (list prices). At the
+  Spot prices we actually paid, or with an on-demand L4 outside Iowa, the A100 is cheaper on chat too.
+  Because the A100's chat cost is an upper bound (it passed the top tested rate), the chat result can only
+  move further toward the A100.

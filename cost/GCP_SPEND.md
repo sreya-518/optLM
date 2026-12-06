@@ -1,13 +1,24 @@
-# GCP cost: speculative-decoding workstream
+# Actual GCP spend
 
-What this workstream's GPU runs actually cost on Google Cloud, compared with the list prices every result in
-the project uses ($0.71/h for an L4, $3.67/h for an A100 40 GB). Source: three Google Cloud billing exports
-for this workstream's GCP projects (from Nov 17, 2026). The Seoul L4 hours are the ablation share
-(CPKS 1100–1111); the A100 hours are the H4 runs.
+What the project's GPU runs actually cost on Google Cloud, compared with the list prices every result uses
+($0.71/h for an L4, $3.67/h for an A100 40 GB), and why they differ. Source: each workstream's Google Cloud
+billing export.
+
+| Workstream | Before credits | Paid | Status |
+|---|---:|---:|---|
+| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $109.53 | $0.00 | Below |
+| Continuous batching | | | Export pending |
+| PagedAttention | | | Export pending |
+| Prefix caching | | | Export pending |
+
+## Speculative-decoding workstream
+
+From three billing exports for this workstream's GCP projects (from Nov 17, 2026). The Seoul L4 hours are the
+ablation share (CPKS 1100–1111); the A100 hours are the H4 runs.
 
 **Total: $109.53 before credits, $0.00 after.** Course promotion credits covered every charge.
 
-## GPU machines
+### GPU machines
 
 Each VM-hour is billed as three parts: GPU, CPU cores and memory. Per GPU-hour the bills show 8 cores and
 32 GiB for every L4 (machine type `g2-standard-8`) and 12 cores and 85 GiB for the A100 (`a2-highgpu-1g`).
@@ -24,7 +35,7 @@ Each VM-hour is billed as three parts: GPU, CPU cores and memory. Per GPU-hour t
 
 "At list price" = GPU-hours × $0.71 (L4) or $3.67 (A100).
 
-## Why the real cost differs from $0.71 and $3.67
+### Why the real cost differs from $0.71 and $3.67
 
 - **$0.71 is the price of a smaller L4 machine.** It is Google's on-demand list price for `g2-standard-4`
   (1 L4, 4 cores, 16 GB) in Iowa (us-central1), the course's reference price. Every workstream ran on
@@ -42,11 +53,12 @@ larger than the extra cost of on-demand L4s in expensive regions.
 
 **Why results still use $0.71 and $3.67.** The actual hourly price ranged from $0.47 to $1.10 for the same L4
 machine, depending only on region and rental type. Using one list price per GPU keeps every workstream's
-results comparable. The measurements themselves (capacity, latency, throughput) do not depend on price, so a
+results comparable. Only H4 compares two GPUs, so only H4 can change with price: see
+[`hypotheses/H4/README.md`](../hypotheses/H4/README.md#price-sensitivity). The measurements themselves (capacity, latency, throughput) do not depend on price, so a
 different price scales every $ figure for that GPU by the same factor: for example ×1.54 for on-demand in Seoul,
 ×0.67 for Spot in Virginia.
 
-## Everything else
+### Everything else
 
 | Item | Cost | Why |
 |---|---:|---|
@@ -56,7 +68,7 @@ different price scales every $ figure for that GPU by the same factor: for examp
 | Other data transfer | $0.01 | |
 | **Total** | **$31.91** | |
 
-## Summary
+### Summary
 
 | | Cost before credits |
 |---|---:|
