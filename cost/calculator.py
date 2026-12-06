@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monthly serving cost for a team's traffic, from our measurements (cost/cost_table.csv).
+"""Monthly serving cost for a team's traffic, from our measurements (the trial logs, via cost/cost_table.py).
 
 Give your daily chat requests and agent sessions; it reports, for each measured setup (or one you pick):
   - GPUs needed: enough GPUs that the average rate (times --peak) stays within the measured capacity,
@@ -19,22 +19,17 @@ capacity + agent rate / agent capacity). We measured each workload alone, so tre
   python3 cost/calculator.py --chat 200000 --agent 20000 --setup "L4 vLLM" --config 1110 --peak 3
 """
 import argparse
-import csv
 import math
-from pathlib import Path
 
-TABLE = Path(__file__).resolve().parent / "cost_table.csv"
+from cost_table import build_rows
+
 HOURS_PER_MONTH = 730
 DAYS_PER_MONTH = HOURS_PER_MONTH / 24
 
 
-def num(v):
-    return None if v in ("", None) else float(v)
-
-
 def load():
     rows = {}
-    for r in csv.DictReader(TABLE.open()):
+    for r in build_rows():
         rows.setdefault((r["setup"], r["config"]), {})[r["workload"]] = r
     return rows
 
@@ -48,14 +43,14 @@ def estimate(cell, chat_per_day, agent_per_day, peak):
         r = cell.get(workload)
         if r is None:
             return f"{workload} not measured"
-        if r["servable_all_repeats"] != "True":
+        if not r["servable_all_repeats"]:
             return f"misses the latency target on {workload} at every tested rate"
         price = float(r["hourly_price"])
         rate = per_day / 86400 * peak  # chat requests/s or agent sessions/s
         load_share += rate / float(r["capacity_min"])
-        per_unit = num(r["usd_per_1000_requests"] if workload == "chat" else r["usd_per_1000_sessions"]) / 1000
+        per_unit = (r["usd_per_1000_requests"] if workload == "chat" else r["usd_per_1000_sessions"]) / 1000
         floor += per_day * DAYS_PER_MONTH * per_unit
-        bound = bound or r["at_grid_ceiling"] == "True"
+        bound = bound or r["at_grid_ceiling"]
     if price is None:
         return "no traffic given"
     gpus = max(1, math.ceil(load_share - 1e-9))

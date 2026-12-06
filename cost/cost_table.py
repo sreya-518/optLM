@@ -4,7 +4,7 @@ and (agent traffic) $ per 1,000 sessions.
 
 Reads the trial.json files already in Git and writes
   cost/cost_table.md    readable table
-  cost/cost_table.csv   one row per (setup, config, workload); input to cost/calculator.py
+build_rows() returns the same rows for cost/calculator.py (no file in between).
 
 Setups
   - L4 vLLM, four-factor ablation (CPKS configs from the three shares on main; 0100-0111 not yet in Git)
@@ -23,7 +23,6 @@ traffic and settings are identical; this script allows that one difference and r
 
   python3 cost/cost_table.py
 """
-import csv
 import json
 import statistics
 from pathlib import Path
@@ -90,7 +89,8 @@ def stats(values):
     return statistics.mean(v), (statistics.stdev(v) if len(v) > 1 else 0.0)
 
 
-def main():
+def build_rows():
+    """One dict per (setup, config, workload) that has all 15 rate x repeat trials."""
     trials = load()
     rows = []
     for (setup, gpu, engine, config), cell in sorted(trials.items(), key=lambda kv: (
@@ -135,11 +135,11 @@ def main():
                 if name.startswith("usd"):
                     row[name + "_sd"] = sd
             rows.append(row)
+    return rows
 
-    with (OUT / "cost_table.csv").open("w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=list(rows[0]))
-        wr.writeheader()
-        wr.writerows(rows)
+
+def main():
+    rows = build_rows()
 
     def money(row, key, digits):
         if row[key] is None:
