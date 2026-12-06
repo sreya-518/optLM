@@ -1,0 +1,88 @@
+# Actual GCP spend
+
+What the project's GPU runs actually cost on Google Cloud, compared with the list prices every result uses
+($0.71/h for an L4, $3.67/h for an A100 40 GB), and why they differ. Source: each workstream's Google Cloud
+billing export.
+
+## Budget
+
+The course gave each team member $100 of Google Cloud credit: **$400 for the team**. The proposal planned about
+$113 of measured runs.
+
+| Team member's workstream | Course credit | Spent (before credits) | Course credit left |
+|---|---:|---:|---:|
+| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by pending credit from another course) |
+| Continuous batching | $100.00 | pending | |
+| PagedAttention | $100.00 | pending | |
+| Prefix caching | $100.00 | pending | |
+| **Team** | **$400.00** | **pending** | |
+
+Each team member's total comes from their own billing export. If the team total exceeds $400, the report says so.
+
+## Speculative-decoding workstream
+
+From three billing exports for this workstream's GCP projects (from Nov 17, 2026). The Seoul L4 hours are the
+ablation share (CPKS 1100–1111); the A100 hours are the H4 runs.
+
+**Total: $109.53 before credits.** $100.00 was covered by this course's credit and $9.53 by pending credit from
+another course, so nothing was paid.
+
+### GPU machines
+
+Each VM-hour is billed as three parts: GPU, CPU cores and memory. Per GPU-hour the bills show 8 cores and
+32 GiB for every L4 (machine type `g2-standard-8`) and 12 cores and 85 GiB for the A100 (`a2-highgpu-1g`).
+
+| GPU | Region | Rental | GPU-hours | GPU $/h | Machine $/h | Actual cost | At list price | Actual vs. list |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| L4 | Seoul | On-demand | 24.57 | 0.719 | **1.096** | $26.94 | $17.44 | **+54%** |
+| L4 | Singapore | On-demand | 3.15 | 0.692 | **1.054** | $3.32 | $2.24 | **+48%** |
+| L4 | Las Vegas | On-demand | 4.00 | 0.631 | **0.961** | $3.84 | $2.84 | **+35%** |
+| L4 | Netherlands | On-demand | 2.11 | 0.589 | **0.897** | $1.89 | $1.50 | **+26%** |
+| L4 | Virginia | Spot | 45.53 | 0.311 | **0.474** | $21.59 | $32.33 | **−33%** |
+| A100 40 GB | Las Vegas | Spot | 11.57 | 1.365 | **1.732** | $20.04 | $42.46 | **−53%** |
+| **Total** | | | **79.36 L4 + 11.57 A100** | | | **$77.62** | **$98.80** | **−21%** |
+
+"At list price" = GPU-hours × $0.71 (L4) or $3.67 (A100).
+
+### Why the real cost differs from $0.71 and $3.67
+
+- **$0.71 is the price of a smaller L4 machine.** It is Google's on-demand list price for `g2-standard-4`
+  (1 L4, 4 cores, 16 GB) in Iowa (us-central1), the course's reference price. Every workstream ran on
+  `g2-standard-8` (8 cores, 32 GB), because 16 GB of host memory is tight for loading the 15 GB model. The extra
+  cores and memory cost about $0.15/h, so the same machine on-demand in Iowa is about $0.85/h.
+- **Region.** On-demand prices are higher outside Iowa. For the same `g2-standard-8`: Netherlands $0.90,
+  Las Vegas $0.96, Singapore $1.05, Seoul $1.10 per hour. Runs went wherever an L4 was free when the
+  workstream needed one, which is why the ablation share ran in Seoul, the most expensive region here.
+- **Spot.** Spot VMs can be reclaimed by Google at any time, and cost much less: $0.47/h for the L4 in
+  Virginia (a third below $0.71) and $1.73/h for the A100 in Las Vegas (under half of $3.67). The runs were
+  built to survive restarts, so Spot was the first choice and on-demand the fallback.
+
+Overall the GPU machines cost 21% less than the list prices would suggest: the Spot savings (L4 and A100) were
+larger than the extra cost of on-demand L4s in expensive regions.
+
+**Why results still use $0.71 and $3.67.** The actual hourly price ranged from $0.47 to $1.10 for the same L4
+machine, depending only on region and rental type. Using one list price per GPU keeps every workstream's
+results comparable. The measurements themselves (capacity, latency, throughput) do not depend on price, so a
+different price scales every $ figure for that GPU by the same factor: for example ×1.54 for on-demand in Seoul,
+×0.67 for Spot in Virginia.
+
+### Everything else
+
+| Item | Cost | Why |
+|---|---:|---|
+| Snapshots | $19.53 | Mostly one day (Nov 26): copying a 108 GB disk snapshot from the US to Europe ($5.41) and downloading it ($12.98). No snapshots were made after that. |
+| Networking | $8.03 | Cloud NAT, which lets VMs without public IP addresses download the model and packages |
+| Disks | $4.34 | Boot disks (150 GB) while VMs existed |
+| Other data transfer | $0.01 | |
+| **Total** | **$31.91** | |
+
+### Summary
+
+| | Cost before credits |
+|---|---:|
+| GPU machines | $77.62 |
+| Snapshots, networking, disks | $31.91 |
+| **Total** | **$109.53** |
+| This course's credit | −$100.00 |
+| Pending credit from another course | −$9.53 |
+| **Paid** | **$0.00** |
