@@ -10,153 +10,123 @@
 <style>
 /* VOICE work: a money tool for teams choosing how to self-host an LLM
    IDEA an annual-report cost page: one big verdict figure, a ruled table of options
-   PICTURE live rows per setup: GPU blocks you must rent, and a bar from "always full" floor to the monthly GPU bill
+   PICTURE one ruled line per setup: GPU blocks to rent and a bar from "always full" floor to the monthly bill
    COLOUR white / black, vermilion #ff4a1c as the one solid mark; night: vermilion on #120d0b
    TYPE Sofia Sans Condensed 800 for figures and titles + Instrument Sans for text
-   LAYOUT laptop: inputs left (1/3), verdict + rows right (2/3); phone: title, verdict, rows, inputs */
+   LAYOUT laptop: one screen, inputs left (1/3), verdict + rows + sum right; phone: verdict pinned, inputs, rows */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mut:light-dark(#5d5a58,#b3a9a4);--rule:light-dark(#e3e0de,#3a2f2a);--panel:light-dark(#f6f4f2,#1c1511);--red:#ff4a1c;--redsoft:light-dark(#ffd2c4,#5a2414)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,.fig-num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
-h2{font-size:28px;margin-bottom:12px}
-.lede{color:var(--mut);max-width:62ch;margin:8px 0 0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px}
-.field{margin-bottom:18px}
-.field label{display:block;font-weight:600;margin-bottom:6px}
-.field small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
-input[type=number],select{width:100%;font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;padding:10px 12px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-button{font:600 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 28px}
+h1,.big,.val b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.2vw,38px)}
+.lede{color:var(--mut);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,2.5vw,32px);margin-top:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.hint{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+input[type=number],select{width:100%;font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;padding:8px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:600 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer}
 button:hover{border-color:var(--ink)}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.verdict{border-bottom:2px solid var(--ink);padding-bottom:16px}
-.verdict .k{font-weight:600}
-.fig-num{font-size:clamp(56px,9vw,96px);color:var(--red);white-space:nowrap}
-.fig-num small{font-size:.32em;color:var(--ink);letter-spacing:0;margin-left:6px}
-.sub{color:var(--mut)}
-.rows{margin-top:8px}
-.row{font:inherit;color:var(--ink);display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:14px;align-items:center;padding:14px 0 14px 12px;border-bottom:1px solid var(--rule);cursor:pointer;background:none;border-radius:0;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:64px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prices{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.verdict{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.big{font-size:clamp(40px,5.2vw,60px);color:var(--red);white-space:nowrap}
+.big small{font-size:.38em;color:var(--ink);letter-spacing:0;margin-left:4px}
+.vt{flex:1 1 16em}
+.vt b{display:block}
+.vt span{color:var(--mut);font-size:14px}
+.row{font:inherit;color:var(--ink);display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:8px 0 8px 10px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;cursor:pointer;width:100%;text-align:left;min-height:52px}
 .row:hover{background:color-mix(in srgb,var(--panel) 70%,transparent)}
-.row[aria-pressed=true]{background:color-mix(in srgb,var(--red) 7%,var(--bg));color:var(--ink);border-color:var(--rule);box-shadow:inset 4px 0 0 var(--red)}
-.name{font-weight:600;font-size:16px}
+.row[aria-pressed=true]{background:color-mix(in srgb,var(--red) 7%,var(--bg));box-shadow:inset 4px 0 0 var(--red)}
+.name{font-weight:600}
 .name span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
-.gpus{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px;align-items:center;font-size:13px;color:var(--mut)}
-.gpu{width:14px;height:18px;border-radius:2px;background:var(--ink)}
-.gpu.a{width:20px}
-.track{position:relative;height:14px;background:var(--rule);border-radius:2px}
+.gpus{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px;align-items:center;font-size:13px;color:var(--mut)}
+.gpu{width:11px;height:14px;border-radius:2px;background:var(--ink)}
+.gpu.a{width:16px}
+.track{position:relative;height:12px;background:var(--rule);border-radius:2px}
 .bill{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:2px}
 .floor{position:absolute;inset:3px auto 3px 0;background:var(--redsoft);border-radius:1px}
 .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.val b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:24px;font-weight:800}
+.val b{display:block;font-size:22px}
 .val span{font-size:13px;color:var(--mut)}
 .na{color:var(--mut);font-size:14px}
-.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:12px}
-.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
-.work{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-.sum{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%}
-.sum td{padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:12px;height:9px;margin-right:5px;vertical-align:middle;border-radius:2px}
+details{margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.sum{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}
+.sum td{padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
 .sum td:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .sum tr.tot td{border-bottom:2px solid var(--ink);font-weight:700}
-ul{padding-left:20px;margin:0}
-li{margin-bottom:8px}
-.note{font-size:13px;color:var(--mut);margin-top:14px}
+ul{padding-left:18px;margin:6px 0 0;font-size:14px}
+li{margin-bottom:5px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .scroll{overflow-x:auto}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.result{order:-1}.work{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.row .bar{grid-column:1/-1;grid-row:2}.pair{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.bill,.floor{transition:width .35s ease}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.result{display:contents}.verdict{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}.out{order:1}.big{font-size:40px}}
+@media(max-width:520px){.lede{display:none}.row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.row .bar{grid-column:1/-1;grid-row:2}.vt span{display:none}}
+@media(prefers-reduced-motion:no-preference){.bill,.floor{transition:width .3s ease}}
 </style>
 </head>
 <body>
-<header class="band" style="padding-bottom:0">
-  <div class="wrap">
-    <h1>What would it cost to serve your traffic?</h1>
-    <p class="lede">Llama 3.1 8B served on one GPU per machine, priced from the OptLM measurements: how many GPUs your chat and agent traffic needs to stay fast enough, and the monthly bill on each setup.</p>
-  </div>
-</header>
-<main class="band">
-  <div class="wrap grid">
+<div class="wrap">
+  <h1>What would it cost to serve your traffic?</h1>
+  <p class="lede">Llama 3.1 8B, priced from the OptLM measurements: GPUs needed to stay fast enough, and the monthly bill per setup.</p>
+  <div class="grid">
     <form class="panel" id="f" autocomplete="off">
       <div class="presets" role="group" aria-label="Example traffic">
         <button type="button" data-p="mixed">Mixed</button>
         <button type="button" data-p="chat">Chat app</button>
         <button type="button" data-p="agent">Agent product</button>
       </div>
-      <div class="field">
-        <label for="chat">Chat requests per day</label>
-        <input id="chat" type="number" min="0" step="1000" inputmode="numeric">
-        <small>One question, one answer (about 168 output tokens).</small>
+      <div class="fields">
+        <div><label for="chat">Chat requests / day</label><input id="chat" type="number" min="0" step="1000" inputmode="numeric"><span class="hint">~168 output tokens each</span></div>
+        <div><label for="agent">Agent tasks / day</label><input id="agent" type="number" min="0" step="1000" inputmode="numeric"><span class="hint">~5 model calls each</span></div>
+        <div class="full"><label for="peak">Busiest hour ÷ daily average</label><input id="peak" type="number" min="1" step="0.5"><span class="hint">1 = even through the day; short bursts are already measured</span></div>
+        <div class="full"><label for="cfg">Optimizations on</label><select id="cfg"></select></div>
+        <div><label for="pl4">L4 $ / hour</label><input id="pl4" type="number" min="0" step="0.01"></div>
+        <div><label for="pa100">A100 $ / hour</label><input id="pa100" type="number" min="0" step="0.01"></div>
       </div>
-      <div class="field">
-        <label for="agent">Agent tasks per day</label>
-        <input id="agent" type="number" min="0" step="1000" inputmode="numeric">
-        <small>One task is about 5 model calls that resend a growing history (about 23 output tokens each).</small>
-      </div>
-      <div class="field">
-        <label for="peak">Busiest hour ÷ daily average</label>
-        <input id="peak" type="number" min="1" step="0.5">
-        <small>1 if traffic is even through the day. Short bursts are already in our measurements.</small>
-      </div>
-      <div class="field">
-        <label for="cfg">Optimizations switched on</label>
-        <select id="cfg"></select>
-        <small>Other combinations were measured on the L4 with vLLM only.</small>
-      </div>
-      <div class="pair">
-        <div class="field">
-          <label for="pl4">L4 $ per hour</label>
-          <input id="pl4" type="number" min="0" step="0.01">
-        </div>
-        <div class="field">
-          <label for="pa100">A100 $ per hour</label>
-          <input id="pa100" type="number" min="0" step="0.01">
-        </div>
-      </div>
-      <button type="button" id="reset">Reset to list prices</button>
-      <p class="note">List prices: L4 $0.71 (g2-standard-4), A100 40 GB $3.67 (a2-highgpu-1g), Google Cloud on-demand, Iowa. Spot was about $0.47 and $1.73 in our bills.</p>
+      <div class="prices"><span>List: $0.71 / $3.67. Spot in our bills: ~$0.47 / $1.73.</span><button type="button" id="reset">List prices</button></div>
     </form>
 
     <section class="result" aria-live="polite">
       <div class="verdict">
-        <div class="k" id="vk"></div>
-        <div class="fig-num" id="vn"></div>
-        <div class="sub" id="vs"></div>
+        <div class="big" id="vn"></div>
+        <div class="vt"><b id="vk"></b><span id="vs"></span></div>
       </div>
-      <div class="rows" id="rows"></div>
-      <div class="key">
-        <span><i style="background:var(--ink)"></i>One rented GPU</span>
-        <span><i style="background:var(--red)"></i>Monthly bill for those GPUs</span>
-        <span><i style="background:var(--redsoft)"></i>Floor: cost if they were always exactly full</span>
+      <div class="out">
+        <div id="rows"></div>
+        <div class="key">
+          <span><i style="background:var(--ink)"></i>GPU to rent</span>
+          <span><i style="background:var(--red)"></i>Monthly bill</span>
+          <span><i style="background:var(--redsoft)"></i>Floor (GPUs always exactly full)</span>
+        </div>
+        <details open>
+          <summary id="wt">The sum</summary>
+          <div class="scroll"><table class="sum" id="sum"></table></div>
+        </details>
+        <details>
+          <summary>How it works</summary>
+          <ul>
+            <li><b>Capacity</b>: highest tested rate (0.5, 1, 2, 4, 8 per second) where the 99th-percentile wait for the first word stays under 2 s and for each next word under 0.1 s, with all lower rates passing. Lowest of 3 repeats.</li>
+            <li><b>≤</b>: the setup still passed at 8 per second, our top rate, so it may need fewer GPUs and cost less.</li>
+            <li><b>Mixed traffic</b> adds each workload's share of a GPU. Chat and agents were measured separately, so a mix is an estimate.</li>
+            <li><b>Your traffic</b> may differ: much longer or shorter prompts and answers change capacity.</li>
+            <li>Other optimization combinations were measured on the L4 with vLLM only.</li>
+          </ul>
+          <p class="note">Shared OptLM traffic (1,000 LMSYS-Chat-1M prompts, 200 HotpotQA agent tasks, BurstGPT arrivals), vLLM 0.31.0, SGLang 0.5.21, Dec 2026. List prices: Google Cloud on-demand, Iowa (L4 g2-standard-4, A100 a2-highgpu-1g). GPUs run 730 hours a month.</p>
+        </details>
       </div>
     </section>
   </div>
-</main>
-
-<section class="band" style="background:var(--panel);border-top:1px solid var(--rule)">
-  <div class="wrap work">
-    <div>
-      <h2 id="wt">The sum</h2>
-      <div class="scroll"><table class="sum" id="sum"></table></div>
-    </div>
-    <div>
-      <h2>How to read it</h2>
-      <ul>
-        <li><b>Capacity</b> is the highest tested rate (0.5, 1, 2, 4 or 8 per second) at which the 99th-percentile wait for the first word stayed under 2 s and each next word under 0.1 s, with every lower rate passing too. We use the lowest of 3 repeats.</li>
-        <li><b>≤</b> marks a setup that still passed at 8 per second, the top rate we tested, so it may need fewer GPUs and cost less.</li>
-        <li><b>Mixed traffic</b> adds each workload's share of a GPU. We measured chat and agents separately, so treat a mix as an estimate.</li>
-        <li><b>Your traffic</b> may differ from ours: prompts and answers much longer or shorter change capacity.</li>
-      </ul>
-      <p class="note">Measured on shared OptLM traffic (1,000 LMSYS-Chat-1M prompts, 200 HotpotQA agent tasks, BurstGPT arrivals), vLLM 0.31.0 and SGLang 0.5.21, Dec 2026. GPUs run all month: 730 hours.</p>
-    </div>
-  </div>
-</section>
+</div>
 
 <script>
 {
@@ -171,7 +141,7 @@ const $=id=>document.getElementById(id);
 const usd=(v,d=0)=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const n0=v=>v.toLocaleString("en-US",{maximumFractionDigits:0});
 const n2=v=>v.toLocaleString("en-US",{maximumFractionDigits:2});
-const cell=(s,c,w)=>{const r=D.find(x=>x[0]===s&&x[1]===c&&x[2]===w);return r&&{cap:r[3],ok:r[4],top:r[5],k:w==="chat"?r[6]:r[7],per:r[9]}};
+const cell=(s,c,w)=>{const r=D.find(x=>x[0]===s&&x[1]===c&&x[2]===w);return r&&{cap:r[3],ok:r[4],top:r[5],k:w==="chat"?r[6]:r[7]}};
 const desc=c=>{const off=NAMES.filter((_,i)=>c[i]==="0");return off.length?"All except "+off.join(", "):"All four (CPKS 1111)"};
 
 const cfgs=[...new Set(D.map(r=>r[1]))].sort((a,b)=>(b==="1111")-(a==="1111")||b.localeCompare(a));
@@ -189,8 +159,8 @@ function est(setup){
     const per=w==="chat"?st.chat:st.agent;
     if(!(per>0))continue;
     const c=cell(setup,st.cfg,w);
-    if(!c)return {err:"not measured with these optimizations"};
-    if(!c.ok)return {err:`misses the speed target on ${w} even at the lowest rate`};
+    if(!c)return {err:"not measured"};
+    if(!c.ok)return {err:`too slow on ${w} even at the lowest rate`};
     const rate=per/86400*st.peak,share=rate/c.cap,unit=c.k/1000*scale;
     load+=share;floor+=per*DAYS*unit;top=top||c.top;
     parts.push({w,per,rate,cap:c.cap,share,unit});
@@ -201,23 +171,24 @@ function est(setup){
 }
 
 function render(){
-  const res=SETUPS.map(s=>({s,e:est(s)})).filter(x=>x.e.err!=="not measured with these optimizations");
+  const res=SETUPS.map(s=>({s,e:est(s)})).filter(x=>x.e.err!=="not measured");
   const ok=res.filter(x=>!x.e.err).sort((a,b)=>a.e.bill-b.e.bill);
   if(!pick||!res.some(x=>x.s===pick&&!x.e.err))pick=ok[0]?.s||null;
   const max=Math.max(1,...ok.map(x=>x.e.bill));
   if(ok.length){
     const b=ok[0];
-    $("vk").textContent="Cheapest: "+b.s;
-    $("vn").innerHTML=(b.e.top?"≤ ":"")+usd(b.e.bill)+"<small>a month</small>";
-    $("vs").textContent=`${b.e.gpus} ${b.e.gpu} GPU${b.e.gpus>1?"s":""} at ${usd(b.e.price,2)}/h. If they were always exactly full: ${b.e.top?"≤ ":""}${usd(b.e.floor)}.`;
+    $("vn").innerHTML=(b.e.top?"≤ ":"")+usd(b.e.bill)+"<small>/ month</small>";
+    $("vk").textContent=`Cheapest: ${b.s}, ${b.e.gpus} GPU${b.e.gpus>1?"s":""}`;
+    $("vs").textContent=`At ${usd(b.e.price,2)}/h. Floor if always full: ${b.e.top?"≤ ":""}${usd(b.e.floor)}.`;
   }else{
-    $("vk").textContent=st.chat>0||st.agent>0?"No measured setup meets the speed target":"Enter your traffic";
+    const any=st.chat>0||st.agent>0;
     $("vn").textContent="—";
-    $("vs").textContent=st.chat>0||st.agent>0?"With these optimizations switched off, even 0.5 requests per second is too slow.":"";
+    $("vk").textContent=any?"No measured setup is fast enough":"Enter your traffic";
+    $("vs").textContent=any?"With these optimizations off, even 0.5 per second is too slow.":"";
   }
   $("rows").innerHTML=res.map(({s,e})=>{
     const [g,eng]=s.split(" ");
-    const name=`<div class="name">${s}<span>${g==="A100"?"A100 40 GB":"L4 24 GB"}, ${eng}</span></div>`;
+    const name=`<div class="name">${s}<span>${g==="A100"?"A100 40 GB":"L4 24 GB"}</span></div>`;
     if(e.err)return `<div class="row" aria-disabled="true">${name}<div class="na bar">Cannot serve: ${e.err}</div><div></div></div>`;
     const blocks=Array.from({length:Math.min(e.gpus,24)},()=>`<i class="gpu${g==="A100"?" a":""}"></i>`).join("")+(e.gpus>24?` +${e.gpus-24}`:"");
     const t=e.top?"≤ ":"";
@@ -236,13 +207,11 @@ function sum(){
   const t=$("sum");
   if(!pick){$("wt").textContent="The sum";t.innerHTML=`<tr><td>Enter traffic that at least one setup can serve.</td><td></td></tr>`;return}
   const e=est(pick),tp=e.top?"≤ ":"";
-  $("wt").textContent="The sum for "+pick;
+  $("wt").textContent="The sum for "+pick+" (click a row to change)";
   const unit={chat:"requests",agent:"tasks"};
-  const rows=e.parts.map(p=>`<tr><td>${p.w==="chat"?"Chat":"Agent"}: ${n0(p.per)} ${unit[p.w]}/day ÷ 86,400 s${st.peak!==1?" × "+n2(st.peak)+" peak":""} = ${n2(p.rate)}/s, ÷ capacity ${p.cap}/s</td><td>${n2(p.share)} GPU</td></tr>`);
-  rows.push(`<tr><td>Round up ${n2(e.load)} to whole GPUs</td><td>${tp}${e.gpus} GPU${e.gpus>1?"s":""}</td></tr>`);
-  rows.push(`<tr class="tot"><td>${e.gpus} × ${usd(e.price,2)}/h × ${HOURS} h</td><td>${tp}${usd(e.bill)}/month</td></tr>`);
-  e.parts.forEach(p=>rows.push(`<tr><td>Floor, ${p.w}: ${n0(p.per)}/day × ${n2(DAYS)} days × ${usd(p.unit*1000,3)} per 1,000 ${unit[p.w]}</td><td>${tp}${usd(p.per*DAYS*p.unit)}</td></tr>`));
-  rows.push(`<tr class="tot"><td>Floor: cost if the GPUs were always exactly full</td><td>${tp}${usd(e.floor)}/month</td></tr>`);
+  const rows=e.parts.map(p=>`<tr><td>${p.w==="chat"?"Chat":"Agents"}: ${n0(p.per)}/day ÷ 86,400 s${st.peak!==1?" × "+n2(st.peak):""} = ${n2(p.rate)}/s ÷ capacity ${p.cap}/s</td><td>${n2(p.share)} GPU</td></tr>`);
+  rows.push(`<tr class="tot"><td>${tp}${e.gpus} GPU${e.gpus>1?"s":""} × ${usd(e.price,2)}/h × ${HOURS} h</td><td>${tp}${usd(e.bill)}</td></tr>`);
+  rows.push(`<tr><td>Floor: ${e.parts.map(p=>`${n0(p.per)} ${unit[p.w]} × ${n2(DAYS)} days × ${usd(p.unit*1000,3)}/1,000`).join(" + ")}</td><td>${tp}${usd(e.floor)}</td></tr>`);
   t.innerHTML=rows.join("");
 }
 
