@@ -53,8 +53,7 @@ larger than the extra cost of on-demand L4s in expensive regions.
 
 **Why results still use $0.71 and $3.67.** The actual hourly price ranged from $0.47 to $1.10 for the same L4
 machine, depending only on region and rental type. Using one list price per GPU keeps every workstream's
-results comparable. Only H4 compares two GPUs, so only H4 can change with price: see
-[`hypotheses/H4/README.md`](../hypotheses/H4/README.md#price-sensitivity). The measurements themselves (capacity, latency, throughput) do not depend on price, so a
+results comparable. The measurements themselves (capacity, latency, throughput) do not depend on price, so a
 different price scales every $ figure for that GPU by the same factor: for example ×1.54 for on-demand in Seoul,
 ×0.67 for Spot in Virginia.
 
