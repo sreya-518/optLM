@@ -1,0 +1,201 @@
+=== pilot start Thu Dec  3 18:40:36 UTC 2026, code 441b23a7745956e68f981255c8cf2976c67002e2
+bundle verified
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files:  36%|███▋      | 4/11 [00:00<00:00, 38.41it/s]Fetching 11 files:  73%|███████▎  | 8/11 [00:00<00:00, 33.22it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 17.45it/s]
+/home/joshitareddy/.cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+Running /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0; logs: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001
+2026-12-03 18:40:38,202 Starting vLLM; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:40:53,291 Waiting for vLLM readiness: 15s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:41:08,321 Waiting for vLLM readiness: 30s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:41:23,346 Waiting for vLLM readiness: 45s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:41:38,373 Waiting for vLLM readiness: 60s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:41:53,396 Waiting for vLLM readiness: 75s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:42:08,417 Waiting for vLLM readiness: 90s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:42:23,442 Waiting for vLLM readiness: 105s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:42:38,467 Waiting for vLLM readiness: 120s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:42:53,490 Waiting for vLLM readiness: 135s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:43:08,517 Waiting for vLLM readiness: 150s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:43:23,541 Waiting for vLLM readiness: 165s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:43:38,565 Waiting for vLLM readiness: 180s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:43:53,591 Waiting for vLLM readiness: 195s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:44:08,613 Waiting for vLLM readiness: 210s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:44:23,637 Waiting for vLLM readiness: 225s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/chat/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:44:30,652 HTTP Request: GET http://127.0.0.1:8012/health "HTTP/1.1 200 OK"
+2026-12-03 18:44:30,652 vLLM ready after 232.5s
+2026-12-03 18:44:31,195 HTTP Request: GET http://127.0.0.1:8013/gate/stats "HTTP/1.1 200 OK"
+2026-12-03 18:44:31,195 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+2026-12-03 18:44:31,309 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:33,192 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:33,443 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:33,497 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:33,745 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:33,980 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:34,109 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:34,356 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:34,602 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:34,848 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:35,064 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:35,311 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:35,513 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:35,730 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:35,996 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:36,109 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:36,358 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:36,608 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:36,750 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:36,981 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:37,228 HTTP Request: POST http://127.0.0.1:8013/reset_prefix_cache "HTTP/1.1 200 OK"
+2026-12-03 18:44:37,230 HTTP Request: POST http://127.0.0.1:8013/gate/reset "HTTP/1.1 200 OK"
+2026-12-03 18:44:37,242 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:37,259 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:37,775 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:38,292 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:38,808 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:39,180 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:39,181 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:39,326 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:39,842 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:40,360 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:40,876 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:41,104 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:41,106 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:41,108 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:41,393 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:41,910 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:42,427 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:42,944 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:43,024 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:43,462 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:43,978 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:44,495 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:45,011 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:45,527 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:46,044 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:46,197 Replay/warm-up active: 15s elapsed
+2026-12-03 18:44:46,561 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:46,874 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:46,875 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:46,875 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:47,080 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:47,596 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:48,114 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:48,630 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:48,793 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:49,150 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:49,666 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:50,182 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:50,699 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:50,717 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:50,720 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:50,721 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:51,218 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:51,735 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:52,252 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:52,641 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:52,771 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:53,287 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:53,804 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:54,320 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:54,565 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:54,567 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:54,568 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:54,838 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:55,356 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:55,873 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:56,390 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:56,907 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:57,424 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:57,940 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:58,411 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:58,414 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:58,414 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:44:58,458 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:58,974 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:44:59,491 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:00,007 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:00,524 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:01,040 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:01,198 Replay/warm-up active: 30s elapsed
+2026-12-03 18:45:01,483 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:01,489 HTTP Request: GET http://127.0.0.1:8013/gate/stats "HTTP/1.1 200 OK"
+2026-12-03 18:45:01,655 Stopping vLLM process 3335
+{"planned_requests": 20, "sent_requests": 20, "successful_requests": 20, "errors": 0, "wall_s": 24.22436629699996, "ttft_p99_s": 0.0587719392699114, "tpot_p99_s": 0.016211293377069596, "out_tokens_per_s": 135.27701653049377, "requests_per_s": 0.825614992557179, "meets_slo": true, "usd_per_million_output_tokens": 7.535976698707308, "usd_per_1000_requests": 1.2347697820831924, "dispatch_lateness_p99_s": 0.002303164516142715, "aborted": false, "aborted_at_s": null, "late_requests_at_abort": null, "abort_threshold": 2, "not_sent_or_cut_off": 0, "ttft_p50_s": 0.04060573500009923, "tpot_p50_s": 0.013924581816287605, "e2e_p99_s": 5.494268561604006, "preemptions": 0.0, "kv_usage_peak_fraction": 0.007375857053812607, "running_peak": 4.0, "running_mean": 1.7659574468085106, "metric_errors": [], "prefix_cache_hit_rate": 0.4383561643835616, "spec_acceptance_rate": 0.3104026845637584, "kv_cache_tokens": 154032}
+Running /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0; logs: /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0/attempt-001
+2026-12-03 18:45:02,330 Starting vLLM; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:45:17,396 Waiting for vLLM readiness: 15s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:45:32,422 Waiting for vLLM readiness: 30s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:45:47,448 Waiting for vLLM readiness: 45s elapsed; server log: /home/joshitareddy/sd_bench/results/a100/pilot/1111/agent/rate-1/repeat-0/attempt-001/server.log
+2026-12-03 18:45:51,457 HTTP Request: GET http://127.0.0.1:8012/health "HTTP/1.1 200 OK"
+2026-12-03 18:45:51,458 vLLM ready after 49.1s
+2026-12-03 18:45:52,001 HTTP Request: GET http://127.0.0.1:8013/gate/stats "HTTP/1.1 200 OK"
+2026-12-03 18:45:52,001 Gate ready: policy=passthrough batch_size=16 at http://127.0.0.1:8013
+2026-12-03 18:45:52,088 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:53,927 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,013 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,113 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,259 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,383 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,523 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,619 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,717 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,816 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:54,913 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,043 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,152 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,261 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,372 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,485 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,598 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,714 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,843 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:55,989 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:56,112 HTTP Request: POST http://127.0.0.1:8013/reset_prefix_cache "HTTP/1.1 200 OK"
+2026-12-03 18:45:56,114 HTTP Request: POST http://127.0.0.1:8013/gate/reset "HTTP/1.1 200 OK"
+2026-12-03 18:45:56,126 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:56,140 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:56,657 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:57,174 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:57,691 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:57,910 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:57,911 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,209 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,346 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,507 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,717 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,726 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:58,861 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,123 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,242 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,575 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,680 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,682 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,759 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:45:59,957 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,089 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,276 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,317 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,414 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,438 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,774 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,793 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:00,804 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,214 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,311 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,410 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,608 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,829 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,842 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:01,969 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,290 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,348 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,354 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,720 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,748 HTTP Request: POST http://127.0.0.1:8013/v1/completions "HTTP/1.1 200 OK"
+2026-12-03 18:46:02,866 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:03,382 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:03,898 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:04,415 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:04,574 HTTP Request: GET http://127.0.0.1:8013/metrics "HTTP/1.1 200 OK"
+2026-12-03 18:46:04,580 HTTP Request: GET http://127.0.0.1:8013/gate/stats "HTTP/1.1 200 OK"
+2026-12-03 18:46:04,796 Stopping vLLM process 3866
+{"planned_requests": 26, "sent_requests": 26, "successful_requests": 26, "errors": 0, "wall_s": 8.432043265000175, "ttft_p99_s": 0.056607423499940523, "tpot_p99_s": 0.01313256856627327, "out_tokens_per_s": 82.06789010112908, "requests_per_s": 3.083475639637798, "meets_slo": true, "usd_per_million_output_tokens": 12.421964829219108, "usd_per_1000_requests": 0.33061537160844706, "dispatch_lateness_p99_s": 0.0020530846237534206, "aborted": false, "aborted_at_s": null, "late_requests_at_abort": null, "abort_threshold": 2, "not_sent_or_cut_off": 0, "ttft_p50_s": 0.036495575500111954, "tpot_p50_s": 0.006262236323530434, "e2e_p99_s": 1.7082762516923822, "preemptions": 0.0, "kv_usage_peak_fraction": 0.022958653646374394, "running_peak": 2.0, "running_mean": 0.7058823529411765, "metric_errors": [], "prefix_cache_hit_rate": 0.7672378528248716, "spec_acceptance_rate": 0.45251396648044695, "kv_cache_tokens": 154032}
+=== done Thu Dec  3 18:46:05 UTC 2026. On the laptop: GCP_VM_NAME=sd-a100 bash speculativedecoding/gcp/gcp.sh pull a100
