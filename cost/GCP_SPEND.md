@@ -12,7 +12,7 @@ $113 of measured runs.
 | Team member's workstream | Course credit | Spent (before credits) | Course credit left |
 |---|---:|---:|---:|
 | Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by pending credit from another course) |
-| Continuous batching | $100.00 | pending | |
+| Continuous batching (also ran the ablation share 0000–0011, repeats 0 and 1) | $100.00 | $66.19 | $33.81 |
 | PagedAttention | $100.00 | pending | |
 | Prefix caching | $100.00 | pending | |
 | **Team** | **$400.00** | **pending** | |
@@ -86,3 +86,50 @@ different price scales every $ figure for that GPU by the same factor: for examp
 | This course's credit | −$100.00 |
 | Pending credit from another course | −$9.53 |
 | **Paid** | **$0.00** |
+
+## Continuous-batching workstream
+
+From the billing export for this workstream's GCP project, `coms4995-fme` (Nov 1 to Dec 6, 2026; the last day's
+charges can appear up to a day late). Almost all of it is one L4 VM in Iowa (`us-central1-a`): the
+continuous-batching sweeps, the Hugging Face baseline and full-load runs, and the ablation share (CPKS
+0000–0011, repeats 0 and 1).
+
+**Total: $66.19 before credits**, all covered by this course's credit, so nothing was paid and $33.81 of the
+$100 is left.
+
+### GPU machines
+
+Same machine type as above (`g2-standard-8`: 1 L4, 8 cores, 32 GiB). The VM used flex-start provisioning
+(billed as "DWS Defined Duration"), which stops the VM after each 4-hour run; it was restarted by hand
+between runs.
+
+| GPU | Region | Rental | GPU-hours | GPU $/h | Machine $/h | Actual cost | At list price | Actual vs. list |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| L4 | Iowa | Flex-start | 65.52 | 0.560 | **0.854** | $55.93 | $46.52 | **+20%** |
+| L4 | Americas | Spot | 0.15 | 0.346 | **0.528** | $0.08 | $0.11 | **−26%** |
+| **Total** | | | **65.67 L4** | | | **$56.01** | **$46.63** | **+20%** |
+
+"At list price" = GPU-hours × $0.71. The flex-start machine cost $0.85/h, the price of `g2-standard-8` in Iowa
+given above, so the +20% over $0.71 is the larger machine (8 cores and 32 GiB instead of `g2-standard-4`'s
+4 cores and 16 GB), not the region or rental type. The Spot row is a 9-minute test VM.
+
+### Everything else
+
+| Item | Cost | Why |
+|---|---:|---|
+| Disks | $8.75 | Boot disk (balanced persistent disk) while the VM existed; billed even while the VM is stopped |
+| Networking | $1.43 | Cloud NAT ($1.23, mostly 18 GiB of model and package downloads) and Network Intelligence Center checks ($0.20) |
+| Data transfer, Deep Learning VM licence | $0.00 | |
+| **Total** | **$10.18** | |
+
+### Summary
+
+| | Cost before credits |
+|---|---:|
+| GPU machines | $56.01 |
+| Disks, networking, other | $10.18 |
+| **Total** | **$66.19** |
+| This course's credit | −$66.19 |
+| **Paid** | **$0.00** |
+
+The VM is stopped but kept until the report is final, so its disk adds a little each day until it is deleted.
