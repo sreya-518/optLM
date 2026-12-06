@@ -1,9 +1,9 @@
 #!/bin/bash
 # READ-ONLY check of Joshita's GCP project before any run. Changes nothing.
 # Reports: billing, enabled APIs, GPU quota, network/NAT/IAP firewall rule, running VMs.
-#   bash speculativedecoding/gcp/check_setup.sh
+#   bash speculativedecoding/gcp/check_setup.sh            (GCP_PROJECT_ID=... for another project)
 set -u
-PROJECT=coms4995-jg5150
+PROJECT=${GCP_PROJECT_ID:-coms4995-jg5150}
 REGION=us-central1
 
 echo "== gcloud default project: $(gcloud config get-value project 2>/dev/null) (scripts use $PROJECT)"
@@ -20,9 +20,9 @@ if echo "$ENABLED" | grep -qx compute.googleapis.com; then
   gcloud compute project-info describe --project=$PROJECT --format=json </dev/null |
     python3 -c "import json,sys;[print('  ',q['metric'],'limit',q['limit'],'used',q['usage']) for q in json.load(sys.stdin).get('quotas',[]) if q['metric']=='GPUS_ALL_REGIONS']"
   # Regions where teammates' L4 VMs have landed, plus our default.
-  for R in us-central1 us-east4 us-west4 us-east1 us-west1 europe-west4 europe-west1; do
+  for R in us-central1 us-east4 us-west4 us-east1 us-west1 europe-west4 europe-west1 asia-southeast1 asia-northeast3; do
     gcloud compute regions describe $R --project=$PROJECT --format=json </dev/null |
-      python3 -c "import json,sys;q={x['metric']:x for x in json.load(sys.stdin).get('quotas',[])};s=q.get('NVIDIA_L4_GPUS',{});p=q.get('PREEMPTIBLE_NVIDIA_L4_GPUS',{});print('   $R'.ljust(18),'L4 limit',s.get('limit'),'| spot L4 limit',p.get('limit'))"
+      python3 -c "import json,sys;q={x['metric']:x for x in json.load(sys.stdin).get('quotas',[])};s=q.get('NVIDIA_L4_GPUS',{});p=q.get('PREEMPTIBLE_NVIDIA_L4_GPUS',{});a=q.get('NVIDIA_A100_GPUS',{});b=q.get('PREEMPTIBLE_NVIDIA_A100_GPUS',{});print('   $R'.ljust(18),'L4',s.get('limit'),'| spot L4',p.get('limit'),'| A100',a.get('limit'),'| spot A100',b.get('limit'))"
   done
   echo "== networks";  gcloud compute networks list --project=$PROJECT --format="value(name)" </dev/null
   echo "== NAT routers in $REGION (none until gcp.sh create)"

@@ -85,6 +85,17 @@ Acceptance (S on): 0.61. Prefix-cache hit rate (K on): 0.46 (1110), 0.53 (1111).
 
 ---
 
+## Repeat 2 of the continuous-batching share: CPKS 0000, 0001, 0010, 0011 (Dec 2026)
+
+Run here for the continuous-batching workstream with the team's runner (`python -m ablations.run --configs 0000 0001 0010 0011
+--repeats 2`, see `vm/plan_cb_r2.sh`): 40 trials (4 configs x chat/agent x rates 0.5, 1, 2, 4, 8). httpx pinned to 0.28.1 as in
+repeats 0 and 1, so all three repeats share one protocol_id.
+
+**Where the logs are.** Repeat 2 is in `speculativedecoding/logs/cb-r2/` (`full/` and `pilot/`), exported by
+`export_cb_r2_logs.sh`. **Repeats 0 and 1** of the same configs are in `contbatching/logs/ablation/full/`. To report all three
+repeats together: `python3 -m ablations.report contbatching/logs/ablation/full speculativedecoding/logs/cb-r2/full --out <dir>`.
+The raw `progress.log` and plan logs keep the VM paths as recorded (`~/sd_bench/results/<old run name>/...`); they were not edited.
+
 ## Runs sd-r2 and sd-r3: 1B draft and n-gram vs. off, team capacity rule (Nov 25–28, 2026)
 
 sd-r2 compares the 1B draft with spec off; sd-r3 compares n-gram with the same spec-off trials
