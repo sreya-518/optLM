@@ -1,5 +1,10 @@
 # Four-factor ablations
 
+Raghav's completed share is committed at [logs/raghav](logs/raghav/README.md):
+120 valid full-workload trials, all three repeats, with every original attempt
+and all eight pilots preserved. The [repository results index](../docs/RESULTS_INDEX.md)
+also links the other ablation shares and the A100/L4 engine comparisons.
+
 Run from the repository root on the team's single-L4 GPU VM. This runner starts
 and stops its own vLLM and admission gate; stop other inference jobs first.
 No cloud resources are provisioned by these scripts.
@@ -130,11 +135,26 @@ mixed protocols, pilots and duplicate completed trials are rejected. Identical
 code hashes, GPU description/driver and recorded package versions are required
 across machines; align environments before starting the team's run.
 
+## Live dashboard
+
+From the laptop, run `python -m ablations.dashboard` and open
+<http://localhost:8765>. The plain HTML/CSS/JS dashboard uses the existing
+`gcloud` login to read `optlm-rate6` in `asia-southeast1-c`. It checks the VM
+every 30 seconds while the page is open and shows the current trial, request
+completion counters (excluding warm-up), repeat/configuration progress, GPU
+usage and recent logs. Failed latency SLOs count as completed valid trials;
+invalid attempts are shown separately. Connection failures retain the previous
+snapshot with an error and its age. The dashboard cannot start or stop jobs.
+
+The local server must stay running; Ctrl-C stops only the dashboard. Its fixed
+VM and checkout location are at the top of `dashboard.py`.
+
 ## Local checks (no GPU)
 
 ```bash
 python -m unittest ablations.test_ablation -v
 python -m unittest contbatching.test_contbatching -v
+python -m unittest ablations.test_dashboard -v
 ```
 
 These exercise matrix coverage, server flags, counters, retries/resume,

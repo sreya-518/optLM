@@ -2,7 +2,10 @@
 
 Serving experiments for Llama 3.1 8B Instruct under bursty chat and agent traffic.
 The project measures latency, throughput, memory use and cost across four serving
-optimizations on an NVIDIA L4.
+optimizations on an NVIDIA L4, with A100 vLLM/SGLang and L4 SGLang comparisons.
+
+See the [results and evidence index](docs/RESULTS_INDEX.md) for every workstream,
+including the three-repeat ablation shares and both serving engines on A100.
 
 | Directory | Contents |
 | --- | --- |
