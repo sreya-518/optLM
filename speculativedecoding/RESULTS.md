@@ -85,6 +85,11 @@ Acceptance (S on): 0.61. Prefix-cache hit rate (K on): 0.46 (1110), 0.53 (1111).
 
 ---
 
+## H4 and engine comparison: L4 vs. A100, vLLM vs. SGLang
+
+Moved to [`hypotheses/H4/`](../hypotheses/H4/README.md) (analysis script, tables, figures). Raw logs stay in
+`speculativedecoding/logs/{ablation,a100,a100-sglang,l4-sglang}/`.
+
 ## Repeat 2 of the continuous-batching share: CPKS 0000, 0001, 0010, 0011 (Dec 2026)
 
 Run here for the continuous-batching workstream with the team's runner (`python -m ablations.run --configs 0000 0001 0010 0011
