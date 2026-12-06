@@ -4,19 +4,28 @@ What the project's GPU runs actually cost on Google Cloud, compared with the lis
 ($0.71/h for an L4, $3.67/h for an A100 40 GB), and why they differ. Source: each workstream's Google Cloud
 billing export.
 
-| Workstream | Before credits | Paid | Status |
-|---|---:|---:|---|
-| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $109.53 | $0.00 | Below |
-| Continuous batching | | | Export pending |
-| PagedAttention | | | Export pending |
-| Prefix caching | | | Export pending |
+## Budget
+
+The course gave each team member $100 of Google Cloud credit: **$400 for the team**. The proposal planned about
+$113 of measured runs.
+
+| Team member's workstream | Course credit | Spent (before credits) | Course credit left |
+|---|---:|---:|---:|
+| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by credit from another course) |
+| Continuous batching | $100.00 | pending | |
+| PagedAttention | $100.00 | pending | |
+| Prefix caching | $100.00 | pending | |
+| **Team** | **$400.00** | **pending** | |
+
+Each team member's total comes from their own billing export. If the team total exceeds $400, the report says so.
 
 ## Speculative-decoding workstream
 
 From three billing exports for this workstream's GCP projects (from Nov 17, 2026). The Seoul L4 hours are the
 ablation share (CPKS 1100–1111); the A100 hours are the H4 runs.
 
-**Total: $109.53 before credits, $0.00 after.** Course promotion credits covered every charge.
+**Total: $109.53 before credits.** $100.00 was covered by this course's credit and $9.53 by credit from
+another course, so nothing was paid.
 
 ### GPU machines
 
@@ -74,5 +83,6 @@ different price scales every $ figure for that GPU by the same factor: for examp
 | GPU machines | $77.62 |
 | Snapshots, networking, disks | $31.91 |
 | **Total** | **$109.53** |
-| Credits | −$109.53 |
+| This course's credit | −$100.00 |
+| Credit from another course | −$9.53 |
 | **Paid** | **$0.00** |
