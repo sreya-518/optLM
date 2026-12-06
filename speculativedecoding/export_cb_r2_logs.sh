@@ -2,6 +2,8 @@
 # Copy repeat 2 of the continuous-batching workstream's ablation share (CPKS 0000/0001/0010/0011, chat/agent x
 # rates 0.5-8 = 40 trials, vLLM on a spot L4, run here because that workstream's VM ran repeats 0 and 1) into
 # speculativedecoding/logs/cb-r2/ so it can be committed, then scan the copy for prompt text and secrets.
+# The full/ trials were later moved to contbatching/logs/ablation/full/ (beside repeats 0 and 1); delete
+# logs/cb-r2/full after re-running this so the team report does not see duplicate trials.
 # trial.json holds timing and token counts only (no text); server/progress/gate logs are copied as is and covered
 # by the scan. If the scan finds anything, the export folder is deleted.
 #
