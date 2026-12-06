@@ -1,9 +1,8 @@
 % H4: p99 time to first token (s) vs. arrival rate, CPKS 1111, four serving setups. Points = median of 3 repeats, bars = min-max.
 % Data: data/h4_<setup>_<workload>.dat from hypotheses/H4/analyze_h4.py.
-\documentclass[border=6pt]{standalone}
+\documentclass[border=5pt]{standalone}
 \input{../../style/optlm-pgfplots.tex}
-\usetikzlibrary{calc}
 \begin{document}
-\def\metric{ttft}\def\ylab{p99 time to first token (s)}\def\yminv{0.04}\def\ymaxv{150}\def\slo{2}
+\def\metric{ttft}\def\ylab{p99 time to first token (s)}\def\slo{2}\pgfplotsset{h4 ticks/.style={ytick={0.1,1,10,100}, yticklabels={0.1,1,10,100}}}
 \input{h4_curves.tex}
 \end{document}

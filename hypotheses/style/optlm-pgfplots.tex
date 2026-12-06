@@ -1,53 +1,14 @@
-% OptLM shared pgfplots style. \input this from every figure so all graphs look the same.
-%   Workloads: chat = teal, agent = amber (as in the slides).
-%   GPUs:      L4 = slate, A100 = coral.  Engines: vLLM = solid line, filled marker; SGLang = dashed, open marker.
-%   SLO limits are drawn as grey dotted lines labelled "SLO".
+% OptLM shared pgfplots setup: default pgfplots look, no custom styling.
+% Only what the data needs: the arrival-rate axis (ticks 0.5, 1, 2, 4, 8) and a dotted SLO line.
+% Works with pdflatex, xelatex or tectonic.
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
 \pgfplotsset{compat=1.18}
-\usepackage{fontspec}            % compile with tectonic or xelatex
-\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage{sansmath}
-\sansmath
-
-\definecolor{optChat}{HTML}{2A9D8F}
-\definecolor{optAgent}{HTML}{E9A23B}
-\definecolor{optLfour}{HTML}{3D5A80}
-\definecolor{optAhundred}{HTML}{D1495B}
-\definecolor{optInk}{HTML}{1F2933}
-\definecolor{optMuted}{HTML}{6C7A89}
-\definecolor{optGrid}{HTML}{DDE2E7}
-
 \pgfplotsset{
-  optlm axis/.style={
-    width=7.2cm, height=5.6cm,
-    /pgf/number format/assume math mode=true,  % numbers in the sans text font
-    log ticks with fixed point,  % log axes read 0.1, 1, 10, 100 instead of powers of ten
-    axis lines=left, axis line style={optMuted},
-    tick style={optMuted}, tick label style={font=\small, color=optInk},
-    label style={font=\small, color=optInk}, title style={font=\bfseries, color=optInk},
-    ymajorgrids, grid style={optGrid},
-    legend style={font=\small, draw=none, fill=none},
-    legend cell align=left,
-    every axis plot/.append style={line width=1.2pt},
-    error bars/error bar style={line width=0.8pt, solid},
-    error bars/error mark options={rotate=90, mark size=2pt, line width=0.8pt},
-  },
-  % arrival-rate x axis shared by every rate sweep (grid 0.5, 1, 2, 4, 8)
-  rate axis/.style={
-    xmode=log, log basis x=2, xmin=0.4, xmax=10,
-    xtick={0.5,1,2,4,8}, xticklabels={0.5,1,2,4,8},
-  },
-  % one style per serving setup
-  l4 vllm/.style={color=optLfour, solid, mark=*, mark size=2.2pt, mark options={fill=optLfour}},
-  l4 sglang/.style={color=optLfour, densely dashed, mark=square, mark size=2.2pt, mark options={solid, fill=white}},
-  a100 vllm/.style={color=optAhundred, solid, mark=triangle*, mark size=2.8pt, mark options={fill=optAhundred}},
-  a100 sglang/.style={color=optAhundred, densely dashed, mark=diamond, mark size=2.8pt, mark options={solid, fill=white}},
-  slo line/.style={optMuted, dotted, line width=1pt, forget plot},
-  chat bar/.style={fill=optChat, draw=none, legend image code/.code={\fill[optChat] (0cm,-0.1cm) rectangle (0.45cm,0.12cm);}},
-  agent bar/.style={fill=optAgent, draw=none, legend image code/.code={\fill[optAgent] (0cm,-0.1cm) rectangle (0.45cm,0.12cm);}},
+  rate axis/.style={xmode=log, log basis x=2, xmin=0.42, xmax=9.5,
+                    xtick={0.5,1,2,4,8}, xticklabels={0.5,1,2,4,8}},
 }
 % \sloline{y}: dotted horizontal SLO limit across a rate axis
-\newcommand{\sloline}[1]{\addplot[slo line] coordinates {(0.4,#1) (10,#1)};
-  \node[anchor=south east, font=\scriptsize, color=optMuted] at (axis cs:10,#1) {SLO};}
+\newcommand{\sloline}[1]{\addplot[black, dotted, forget plot] coordinates {(0.42,#1) (9.5,#1)};
+  \node[anchor=south east, font=\scriptsize] at (axis cs:9.5,#1) {SLO};}

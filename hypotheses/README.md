@@ -2,7 +2,7 @@
 
 One folder per hypothesis from the project abstract (`docs/ABSTRACT.MD`): what it claims, where it stands, and
 where the evidence is. Raw logs stay in each workstream's folder; analysis scripts and figures that combine them
-live here. All figures share one style ([`style/`](style/README.md)).
+live here. Figures use default pgfplots styling ([`style/`](style/README.md)).
 
 Setup for every result: Llama 3.1 8B (BF16), vLLM 0.31.0, shared-v1 traffic (1,000 chat requests, 200 agent
 sessions) on frozen BurstGPT arrivals, SLO p99 time to first token ≤ 2 s and p99 time per output token ≤ 100 ms,
