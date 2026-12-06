@@ -91,10 +91,11 @@ Run here for the continuous-batching workstream with the team's runner (`python 
 --repeats 2`, see `vm/plan_cb_r2.sh`): 40 trials (4 configs x chat/agent x rates 0.5, 1, 2, 4, 8). httpx pinned to 0.28.1 as in
 repeats 0 and 1, so all three repeats share one protocol_id.
 
-**Where the logs are.** Repeat 2 is in `speculativedecoding/logs/cb-r2/` (`full/` and `pilot/`), exported by
-`export_cb_r2_logs.sh`. **Repeats 0 and 1** of the same configs are in `contbatching/logs/ablation/full/`. To report all three
-repeats together: `python3 -m ablations.report contbatching/logs/ablation/full speculativedecoding/logs/cb-r2/full --out <dir>`.
-The raw `progress.log` and plan logs keep the VM paths as recorded (`~/sd_bench/results/<old run name>/...`); they were not edited.
+**Where the logs are.** The 40 trials are with repeats 0 and 1 in `contbatching/logs/ablation/full/` (120 trials, one
+protocol id; see that folder's README). Report all three repeats with
+`python3 -m ablations.report contbatching/logs/ablation/full --out <dir>`. This folder keeps only the run-level files in
+`speculativedecoding/logs/cb-r2/`: GPU and server environment, plan logs and the 8 pilot trials. The raw `progress.log`
+and plan logs keep the VM paths as recorded (`~/sd_bench/results/<old run name>/...`); they were not edited.
 
 ## Runs sd-r2 and sd-r3: 1B draft and n-gram vs. off, team capacity rule (Nov 25–28, 2026)
 
