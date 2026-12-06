@@ -11,7 +11,7 @@ $113 of measured runs.
 
 | Team member's workstream | Course credit | Spent (before credits) | Course credit left |
 |---|---:|---:|---:|
-| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by credit from another course) |
+| Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by pending credit from another course) |
 | Continuous batching | $100.00 | pending | |
 | PagedAttention | $100.00 | pending | |
 | Prefix caching | $100.00 | pending | |
@@ -24,7 +24,7 @@ Each team member's total comes from their own billing export. If the team total 
 From three billing exports for this workstream's GCP projects (from Nov 17, 2026). The Seoul L4 hours are the
 ablation share (CPKS 1100–1111); the A100 hours are the H4 runs.
 
-**Total: $109.53 before credits.** $100.00 was covered by this course's credit and $9.53 by credit from
+**Total: $109.53 before credits.** $100.00 was covered by this course's credit and $9.53 by pending credit from
 another course, so nothing was paid.
 
 ### GPU machines
@@ -84,5 +84,5 @@ different price scales every $ figure for that GPU by the same factor: for examp
 | Snapshots, networking, disks | $31.91 |
 | **Total** | **$109.53** |
 | This course's credit | −$100.00 |
-| Credit from another course | −$9.53 |
+| Pending credit from another course | −$9.53 |
 | **Paid** | **$0.00** |
