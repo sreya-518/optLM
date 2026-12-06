@@ -56,31 +56,56 @@ async def _one_request(http, base_url, model, prompt, out_len, timeout=600):
             "latency": t1 - t0, "out_chunks": n, "out_len": out_len, "error": err}
 
 
-async def run_open(base_url, model, requests, arrivals):
-    """requests: list of {prompt, out_len}; arrivals: seconds from start."""
+async def run_open(base_url, model, requests, arrivals, deadline=None):
+    """requests: list of {prompt, out_len}; arrivals: seconds from start.
+    deadline: seconds after start at which the trial is cut off (overload handling).
+    Requests still unfinished at the deadline are cancelled and recorded with
+    error="deadline", so an overloaded trial fails the SLO instead of running for hours."""
     limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
+    results = [None] * len(requests)
     async with httpx.AsyncClient(limits=limits, timeout=None) as http:
         t_start = time.perf_counter()
 
-        async def fire(req, at):
+        async def fire(i, req, at):
             delay = at - (time.perf_counter() - t_start)
             if delay > 0:
                 await asyncio.sleep(delay)
             res = await _one_request(http, base_url, model, req["prompt"], req["out_len"])
             res["kind"] = "chat"
-            return res
+            results[i] = res
 
-        results = await asyncio.gather(*(fire(r, a) for r, a in zip(requests, arrivals)))
+        tasks = [asyncio.create_task(fire(i, r, a)) for i, (r, a) in enumerate(zip(requests, arrivals))]
+        await _wait_with_deadline(tasks, deadline)
         wall = time.perf_counter() - t_start
+    for i, r in enumerate(results):
+        if r is None:
+            results[i] = _cut(requests[i]["out_len"], "chat")
     return results, wall
 
 
-async def run_closed(base_url, model, sessions, session_starts=None, max_concurrent=None):
+def _cut(out_len, kind, **kw):
+    return {"start": None, "end": None, "ttft": None, "tpot": None, "latency": None,
+            "out_chunks": 0, "out_len": out_len, "error": "deadline", "kind": kind, **kw}
+
+
+async def _wait_with_deadline(tasks, deadline):
+    if not tasks:
+        return
+    done, pending = await asyncio.wait(tasks, timeout=deadline)
+    for t in pending:
+        t.cancel()
+    if pending:
+        await asyncio.gather(*pending, return_exceptions=True)
+
+
+async def run_closed(base_url, model, sessions, session_starts=None, max_concurrent=None, deadline=None):
     """sessions: list of lists of steps {prompt, out_len, tool_delay_s}.
     session_starts: seconds from start for each session (None = all at 0).
-    max_concurrent: cap on active sessions (None = no cap)."""
+    max_concurrent: cap on active sessions (None = no cap).
+    deadline: cut-off in seconds; steps not finished by then count as errors."""
     limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
     sem = asyncio.Semaphore(max_concurrent) if max_concurrent else None
+    outs = [[] for _ in sessions]
     async with httpx.AsyncClient(limits=limits, timeout=None) as http:
         t_start = time.perf_counter()
 
@@ -89,12 +114,11 @@ async def run_closed(base_url, model, sessions, session_starts=None, max_concurr
                 delay = session_starts[i] - (time.perf_counter() - t_start)
                 if delay > 0:
                     await asyncio.sleep(delay)
-            out = []
             async def body():
                 for s_i, st in enumerate(steps):
                     res = await _one_request(http, base_url, model, st["prompt"], st["out_len"])
                     res.update(kind="agent", session=i, step=s_i)
-                    out.append(res)
+                    outs[i].append(res)
                     if st.get("tool_delay_s"):
                         await asyncio.sleep(st["tool_delay_s"])
             if sem:
@@ -102,11 +126,30 @@ async def run_closed(base_url, model, sessions, session_starts=None, max_concurr
                     await body()
             else:
                 await body()
-            return out
 
-        nested = await asyncio.gather(*(run_session(i, s) for i, s in enumerate(sessions)))
+        tasks = [asyncio.create_task(run_session(i, s)) for i, s in enumerate(sessions)]
+        await _wait_with_deadline(tasks, deadline)
         wall = time.perf_counter() - t_start
-    return [r for sess in nested for r in sess], wall
+    flat = []
+    for i, steps in enumerate(sessions):
+        flat += outs[i]
+        for s_i in range(len(outs[i]), len(steps)):
+            flat.append(_cut(steps[s_i]["out_len"], "agent", session=i, step=s_i))
+    return flat, wall
+
+
+async def wait_idle(base_url, timeout=180):
+    """Wait until the server has no running or waiting requests (after a cut-off trial)."""
+    t0 = time.perf_counter()
+    while time.perf_counter() - t0 < timeout:
+        try:
+            m = await scrape(base_url)
+            if not m.get("running") and not m.get("waiting"):
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        await asyncio.sleep(2)
+    return False
 
 
 # ---------- arrivals ----------
@@ -190,25 +233,68 @@ def pct(xs, p):
     return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
 
 
-def summarize(results, wall, slo_ttft=2.0, slo_tpot=0.100):
+def boot_ci(xs, p, n_boot=1000, seed=0, alpha=0.05):
+    """Percentile-bootstrap 95% CI for the p-th percentile of xs."""
+    xs = [x for x in xs if x is not None]
+    if len(xs) < 2:
+        return None
+    rng = random.Random(seed)
+    est = sorted(pct([rng.choice(xs) for _ in xs], p) for _ in range(n_boot))
+    return [est[int(alpha / 2 * n_boot)], est[int((1 - alpha / 2) * n_boot) - 1]]
+
+
+def summarize(results, wall, slo_ttft=2.0, slo_tpot=0.100, keep_raw=False):
     ok = [r for r in results if not r["error"]]
     out_tokens = sum(r["out_len"] for r in ok)
+    ttft = [r["ttft"] for r in ok]
+    tpot = [r["tpot"] for r in ok]
     s = {
         "n": len(results),
         "errors": len(results) - len(ok),
+        "cut_at_deadline": sum(1 for r in results if r["error"] == "deadline"),
         "wall_s": wall,
         "out_tok_per_s": out_tokens / wall if wall else 0,
         "req_per_s": len(ok) / wall if wall else 0,
-        "ttft_p50": pct([r["ttft"] for r in ok], 50),
-        "ttft_p99": pct([r["ttft"] for r in ok], 99),
-        "tpot_p50": pct([r["tpot"] for r in ok], 50),
-        "tpot_p99": pct([r["tpot"] for r in ok], 99),
+        "ttft_p50": pct(ttft, 50), "ttft_p95": pct(ttft, 95), "ttft_p99": pct(ttft, 99),
+        "tpot_p50": pct(tpot, 50), "tpot_p95": pct(tpot, 95), "tpot_p99": pct(tpot, 99),
+        "ttft_p99_ci": boot_ci(ttft, 99), "tpot_p99_ci": boot_ci(tpot, 99),
     }
-    s["meets_slo"] = (
-        s["errors"] == 0
-        and s["ttft_p99"] is not None and s["ttft_p99"] <= slo_ttft
-        and (s["tpot_p99"] is None or s["tpot_p99"] <= slo_tpot)
-    )
+    s["meets_slo"] = meets(s, slo_ttft, slo_tpot)
+    if keep_raw:
+        s["raw"] = {"ttft": [round(x, 4) if x is not None else None for x in ttft],
+                    "tpot": [round(x, 5) if x is not None else None for x in tpot],
+                    "errors": s["errors"]}
+    return s
+
+
+def meets(s, slo_ttft=2.0, slo_tpot=0.100):
+    return (s["errors"] == 0
+            and s["ttft_p99"] is not None and s["ttft_p99"] <= slo_ttft
+            and (s["tpot_p99"] is None or s["tpot_p99"] <= slo_tpot))
+
+
+def pool(trials, slo_ttft=2.0, slo_tpot=0.100):
+    """Pool raw samples across repeated trials at one rate: p99 over all requests,
+    bootstrap CIs, and how many single repeats passed on their own."""
+    ttft = [x for t in trials for x in t["raw"]["ttft"]]
+    tpot = [x for t in trials for x in t["raw"]["tpot"]]
+    errors = sum(t["raw"]["errors"] for t in trials)
+    s = {
+        "repeats": len(trials), "n": sum(t["n"] for t in trials), "errors": errors,
+        "ttft_p50": pct(ttft, 50), "ttft_p95": pct(ttft, 95), "ttft_p99": pct(ttft, 99),
+        "tpot_p50": pct(tpot, 50), "tpot_p95": pct(tpot, 95), "tpot_p99": pct(tpot, 99),
+        "ttft_p99_ci": boot_ci(ttft, 99), "tpot_p99_ci": boot_ci(tpot, 99),
+        "repeats_meeting_slo": sum(1 for t in trials if t["meets_slo"]),
+    }
+    s["meets_slo"] = meets(s, slo_ttft, slo_tpot)
+    # Conservative call: the upper end of both CIs is inside the SLO.
+    tc, pc = s["ttft_p99_ci"], s["tpot_p99_ci"]
+    s["meets_slo_ci_upper"] = bool(s["meets_slo"] and tc and tc[1] <= slo_ttft
+                                   and (pc is None or pc[1] <= slo_tpot))
+    for k in ("realized_rate", "offered_out_tok_per_s", "out_tok_per_s", "kv_usage_peak",
+              "running_peak", "preemptions", "prefix_hit_rate"):
+        vals = [t.get(k) for t in trials if t.get(k) is not None]
+        s[k] = (sum(vals) / len(vals)) if vals else None
     return s
 
 

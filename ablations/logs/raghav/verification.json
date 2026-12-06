@@ -1,0 +1,25 @@
+{
+  "person": "raghav",
+  "valid_trials": 120,
+  "expected_trials": 120,
+  "successful_requests": 120120,
+  "missing_trials": [],
+  "by_repeat": {
+    "0": 40,
+    "1": 40,
+    "2": 40
+  },
+  "by_config": {
+    "1000": 30,
+    "1001": 30,
+    "1010": 30,
+    "1011": 30
+  },
+  "invalid_completed_attempts_preserved": 1,
+  "failure_records_preserved": 4,
+  "protocol_ids": [
+    "adc2468390a7a4d26ee1018c0ac3b96f9a88a319125d5faf4b600604fd2b98b0"
+  ],
+  "source_archive_sha256": "9835fb15e03d2d8d6976262e9720d7723874d1560e482ebe5fead77378b74c95",
+  "note": "All source files were copied without modification. The standard report expects 480 team trials; its 360 missing trials belong to other shares."
+}

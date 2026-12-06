@@ -25,8 +25,10 @@ Report for these configurations (accepted: 120 valid trials, no mixed protocols)
 python -m ablations.report contbatching/logs/ablation/full --out ablations/reports/sreya
 ```
 
-For the team report, pass this folder only. `speculativedecoding/logs/cb-r2/full/` holds a
-second copy of repeat 2, so passing both would make the report stop on duplicate trials.
+For the team report, pass this folder only. The former duplicate
+`speculativedecoding/logs/cb-r2/full/` was removed after its 228 files were checked
+byte-for-byte against this canonical copy. Repeat-2 environment files, console logs
+and pilots remain under `speculativedecoding/logs/cb-r2/`.
 
 None of the four configurations meets the SLO at any tested rate (continuous batching and
 PagedAttention both off: at most 3 running requests, static batches of 16), so their
