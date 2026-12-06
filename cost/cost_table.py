@@ -4,6 +4,7 @@ and (agent traffic) $ per 1,000 sessions.
 
 Reads the trial.json files already in Git and writes
   cost/cost_table.md    readable table
+  cost/index.html       the calculator webpage: its data line (const D=...) is refreshed here
 build_rows() returns the same rows for cost/calculator.py (no file in between).
 
 Setups
@@ -24,6 +25,7 @@ traffic and settings are identical; this script allows that one difference and r
   python3 cost/cost_table.py
 """
 import json
+import re
 import statistics
 from pathlib import Path
 
@@ -177,6 +179,17 @@ def main():
            "The speculative-decoding share ran with httpx 0.29.0 in the load generator, the other shares with 0.28.1; "
            "everything else in the protocol is identical."]
     (OUT / "cost_table.md").write_text("\n".join(md) + "\n")
+
+    page = OUT / "index.html"  # calculator webpage: replace its one data line with the fresh numbers
+    data = [[r["setup"], r["config"], r["workload"], r["capacity_min"], r["servable_all_repeats"], r["at_grid_ceiling"],
+             *(None if r[k] is None else round(r[k], d) for k, d in (("usd_per_1000_requests", 5),
+               ("usd_per_1000_sessions", 5), ("usd_per_million_output_tokens", 4))),
+             r["capacity_per_repeat"]] for r in rows]
+    html, count = re.subn(r"^const D=.*;$", lambda _: "const D=" + json.dumps(data, separators=(",", ":")) + ";",
+                          page.read_text(), flags=re.M)
+    if count != 1:
+        raise ValueError("cost/index.html: expected exactly one 'const D=...;' line")
+    page.write_text(html)
     print((OUT / "cost_table.md").read_text())
 
 

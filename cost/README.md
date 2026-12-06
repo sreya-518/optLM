@@ -7,6 +7,7 @@ Two scripts, standard-library Python 3 only, reading the trial logs already in G
 | `cost_table.py` | Builds the cost table from the trial logs |
 | [`cost_table.md`](cost_table.md) | Cost at capacity for every measured setup: $ / M output tokens, $ / 1,000 requests, and for agents $ / 1,000 sessions |
 | `calculator.py` | Monthly cost of a team's traffic on each measured setup |
+| [`index.html`](index.html) | The same calculator as a webpage: open the file in a browser (no server needed) |
 | [`GCP_SPEND.md`](GCP_SPEND.md) | What the runs actually cost on Google Cloud (region, Spot vs. on-demand) vs. the list prices |
 
 ```bash
