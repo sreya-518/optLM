@@ -19,3 +19,8 @@ To add a figure for a hypothesis (e.g. H1): write its table from a script into `
 start the `.tex` in `hypotheses/H1/figures/` with `\documentclass[border=6pt]{standalone}` and
 `\input{../../style/optlm-pgfplots.tex}`, and use the `optlm axis` style (plus `rate axis` for rate sweeps).
 `build_figures.sh` picks it up automatically. See `hypotheses/H4/figures/` for examples.
+
+**Requirements.** Analysis scripts need only Python 3 (standard library) and the trial logs where they are in Git.
+Figures need **tectonic** (`brew install tectonic`; first build downloads LaTeX packages, so it needs internet once)
+or **xelatex** run inside the figures folder. Plain `pdflatex` does not work: the style loads its font with
+`fontspec`, which needs XeTeX.
