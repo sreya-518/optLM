@@ -1,0 +1,31 @@
+setup,gpu,engine,config,description,workload,hourly_price,capacity_per_repeat,capacity_min,at_grid_ceiling,servable_all_repeats,usd_per_million_output_tokens,usd_per_million_output_tokens_sd,usd_per_1000_requests,usd_per_1000_requests_sd,usd_per_1000_sessions,usd_per_1000_sessions_sd,requests_per_s,out_tokens_per_s,requests_per_session,out_tokens_per_request
+L4 vLLM,L4,vLLM,1111,all on,chat,0.71,2 2 2,2,False,True,0.6212449108336601,0.0005498426158930064,0.104264154630124,9.228063606794594e-05,,,1.89156403704448,317.4630839012121,1.0,167.831
+L4 vLLM,L4,vLLM,1111,all on,agent,0.71,1 1 1,1,False,True,1.7729215091944148,0.0003459864486144356,0.040851508786707236,7.972190744123452e-06,0.20466605902140325,3.9940675628048354e-05,4.82778318566983,111.24137543986531,5.01,23.04191616766467
+L4 vLLM,L4,vLLM,0000,"no continuous batching, no PagedAttention, no prefix caching, no speculative decoding",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0000,"no continuous batching, no PagedAttention, no prefix caching, no speculative decoding",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0001,"no continuous batching, no PagedAttention, no prefix caching",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0001,"no continuous batching, no PagedAttention, no prefix caching",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0010,"no continuous batching, no PagedAttention, no speculative decoding",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0010,"no continuous batching, no PagedAttention, no speculative decoding",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0011,"no continuous batching, no PagedAttention",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,0011,"no continuous batching, no PagedAttention",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1000,"no PagedAttention, no prefix caching, no speculative decoding",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1000,"no PagedAttention, no prefix caching, no speculative decoding",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1001,"no PagedAttention, no prefix caching",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1001,"no PagedAttention, no prefix caching",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1010,"no PagedAttention, no speculative decoding",chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1010,"no PagedAttention, no speculative decoding",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1011,no PagedAttention,chat,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1011,no PagedAttention,agent,0.71,0.5 0.5 0.5,0.5,False,True,3.4533688277124446,0.0015835799658932156,0.07957223502417658,3.6488716818899594e-05,0.3986568974711247,0.00018280847126266706,2.4785309826241857,57.110103120586025,5.01,23.04191616766467
+L4 vLLM,L4,vLLM,1100,"no prefix caching, no speculative decoding",chat,0.71,2 2 2,2,False,True,0.6233590160045311,2.5281542100401255e-05,0.10461896701505648,4.243026492258316e-06,,,1.8851478662574737,316.38625154185803,1.0,167.831
+L4 vLLM,L4,vLLM,1100,"no prefix caching, no speculative decoding",agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1101,no prefix caching,chat,0.71,2 2 2,2,False,True,0.6220635299236531,0.0003966478513148001,0.10440154429061663,6.656980553401664e-05,,,1.8890743143108022,317.04523124509626,1.0,167.831
+L4 vLLM,L4,vLLM,1101,no prefix caching,agent,0.71,none none none,,False,False,,,,,,,,,,
+L4 vLLM,L4,vLLM,1110,no speculative decoding,chat,0.71,2 2 2,2,False,True,0.6228695348895951,4.355043156897398e-05,0.10453681691005562,7.309112480663012e-06,,,1.8866293110365255,316.6348839005711,1.0,167.831
+L4 vLLM,L4,vLLM,1110,no speculative decoding,agent,0.71,0.5 0.5 0.5,0.5,False,True,3.507299853030518,0.000488261374052627,0.0808149091883918,1.125047764882459e-05,0.40488269503384294,5.6364893020612866e-05,2.440418813197251,56.23192570768276,5.01,23.04191616766467
+L4 SGLang,L4,SGLang,1111,all on,chat,0.71,1 1 1,1,False,True,1.2013950047604216,0.0001060912570001687,0.2016313250439463,1.7805401753588452e-05,,,0.978132853139712,164.161014875291,1.0,167.831
+L4 SGLang,L4,SGLang,1111,all on,agent,0.71,0.5 0.5 0.5,0.5,False,True,3.4537229395831694,0.0010998735726244584,0.0795803944402158,2.5343194655435608e-05,0.3986977761454811,0.00012696940522375995,2.478276677893017,57.1042434522894,5.01,23.04191616766467
+A100 vLLM,A100,vLLM,1111,all on,chat,3.67,8 8 8,8,True,True,0.8074619696720481,0.00106415505518882,0.1355171498320295,0.00017859820706739394,,,7.522631824965409,1262.5308218157697,1.0,167.831
+A100 vLLM,A100,vLLM,1111,all on,agent,3.67,8 8 8,8,True,True,1.3048541686545647,0.003942020838055842,0.03006634036516626,9.083171368167136e-05,0.15063236522948295,0.00045506688554517024,33.906709005563386,781.2755464275923,5.01,23.04191616766467
+A100 SGLang,A100,SGLang,1111,all on,chat,3.67,2 8 8,2,True,True,1.5879258957724072,1.286083747926775,0.2665031910133789,0.2158447214982986,,,5.448928223125483,914.4990726153729,1.0,167.831
+A100 SGLang,A100,SGLang,1111,all on,agent,3.67,8 4 8,4,True,True,1.7470497315910634,0.5479180000849334,0.04025537345606235,0.01262508062471152,0.20167942101487238,0.06325165392980472,26.813547804199878,617.8355206620427,5.01,23.04191616766467

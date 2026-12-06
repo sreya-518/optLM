@@ -164,7 +164,7 @@ def main():
     md += ["", "## Capacity and cost at capacity", "",
            "Capacity per repeat = highest grid rate passing the SLO with every lower rate passing (team grid rule). "
            "Cost = mean ± SD over repeats of $/M output tokens at that rate.", "",
-           "| Workload | Setup | Capacity per repeat | $ / M output tokens | $ / 1,000 requests (chat) or sessions (agent) |",
+           "| Workload | Setup | Capacity per repeat | $ / M output tokens | $ / 1,000 requests (agent: model requests, ~5 per session) |",
            "|---|---|---|---:|---:|"]
     for s in summary:
         capt = ", ".join("none" if c is None else f"{c:g}" for c in s["capacity"])
