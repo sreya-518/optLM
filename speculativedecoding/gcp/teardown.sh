@@ -6,7 +6,7 @@
 #   bash speculativedecoding/gcp/teardown.sh bucket  # gs://coms4995-jg5150-runs, left over from the bucket-based plan;
 #                                                    # refuses if the bucket isn't empty
 set -eu
-PROJECT=coms4995-jg5150
+PROJECT=${GCP_PROJECT_ID:-coms4995-jg5150}
 REGION=us-central1
 case "${1:-}" in
   vm)     bash "$(dirname "$0")/gcp.sh" delete ;;
