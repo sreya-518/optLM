@@ -1,5 +1,7 @@
 # Four-factor ablation: Sreya's share (CPKS 0000, 0001, 0010, 0011)
 
+**Integration update, December 6:** `full/` now includes all three repeats: 120 valid trials. The separate repeat-2 export was renamed to `speculativedecoding/logs/cb-r2/full/`. The original 80-trial export note below is retained as provenance. To report the complete share now, run `python -m ablations.report contbatching/logs/ablation/full --out <new-directory>`; do not also include the duplicate repeat-2 export.
+
 Raw results from `python -m ablations.run --person sreya --repeats 0 1` on one NVIDIA L4
 (`optlm` VM, us-central1-a), code at `main` 441b23a.
 
