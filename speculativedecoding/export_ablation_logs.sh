@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the four-factor ablation results (CPKS 1100-1111) into speculativedecoding/logs/ablation/ so they
+# Copy the four-factor ablation results (CPKS 1100-1111) into ablations/logs/joshita/ so they
 # can be committed, then scan the copy for prompt text and secrets. trial.json holds timing and token
 # counts only (no text); server/progress/gate logs are copied as is and covered by the scan.
 # If the scan finds anything, the export folder is deleted.
@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SRC=speculativedecoding/results/ablation
-DST=speculativedecoding/logs/ablation
+DST=ablations/logs/joshita
 if [ -e "$DST" ]; then echo "$DST already exists; remove it first" >&2; exit 1; fi
 mkdir -p "$DST"
 cp -R "$SRC/full" "$SRC/pilot" "$SRC/report" "$DST/"

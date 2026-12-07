@@ -19,11 +19,11 @@ and their interaction. C and P effects come from the other three shares.
 
 Validity: 120/120 trials, 0 failures, 0 gate upstream retries, p99 dispatch lateness ≤ 15 ms in every trial, and no
 vLLM preemptions at any passing rate. Six trials cut off by the VM's 4-hour stop were rerun from the start (`attempt-002`).
-All results in Git (no prompt or output text; scanned by `scan_logs.py`): `speculativedecoding/logs/ablation/`, with
+All results in Git (no prompt or output text; scanned by `scan_logs.py`): `ablations/logs/joshita/`, with
 every trial (`full/`, `pilot/`), the team report (`report/summary.md`, `trials.csv`, `comparisons.csv`) and the
 two-definition TPOT table (`report/tpot_two_definitions.md`), exported by `speculativedecoding/export_ablation_logs.sh`.
-Regenerate the tables with `python3 -m ablations.report speculativedecoding/logs/ablation/full --out <dir>` and
-`python3 speculativedecoding/analyze_ablation_tpot.py speculativedecoding/logs/ablation/full`.
+Regenerate the tables with `python3 -m ablations.report ablations/logs/joshita/full --out <dir>` and
+`python3 speculativedecoding/analyze_ablation_tpot.py ablations/logs/joshita/full`.
 
 ### Capacity and cost (identical in all 3 repeats)
 
@@ -91,10 +91,10 @@ Run here for the continuous-batching workstream with the team's runner (`python 
 --repeats 2`, see `vm/plan_cb_r2.sh`): 40 trials (4 configs x chat/agent x rates 0.5, 1, 2, 4, 8). httpx pinned to 0.28.1 as in
 repeats 0 and 1, so all three repeats share one protocol_id.
 
-**Where the logs are.** The 40 trials are with repeats 0 and 1 in `contbatching/logs/ablation/full/` (120 trials, one
+**Where the logs are.** The 40 trials are with repeats 0 and 1 in `ablations/logs/sreya/full/` (120 trials, one
 protocol id; see that folder's README). Report all three repeats with
-`python3 -m ablations.report contbatching/logs/ablation/full --out <dir>`. This folder keeps only the run-level files in
-`speculativedecoding/logs/cb-r2/`: GPU and server environment, plan logs and the 8 pilot trials. The raw `progress.log`
+`python3 -m ablations.report ablations/logs/sreya/full --out <dir>`. This folder keeps only the run-level files in
+`ablations/logs/sreya/repeat2-provenance/`: GPU and server environment, plan logs and the 8 pilot trials. The raw `progress.log`
 and plan logs keep the VM paths as recorded (`~/sd_bench/results/<old run name>/...`); they were not edited.
 
 ## Runs sd-r2 and sd-r3: 1B draft and n-gram vs. off, team capacity rule (Nov 25–28, 2026)
