@@ -1,9 +1,18 @@
 # Four-factor ablations
 
-Raghav's completed share is committed at [logs/raghav](logs/raghav/README.md):
-120 valid full-workload trials, all three repeats, with every original attempt
-and all eight pilots preserved. The [repository results index](../docs/RESULTS_INDEX.md)
-also links the other ablation shares and the A100/L4 engine comparisons.
+Completed shares are grouped by person, with all original attempts preserved:
+
+| Person | Configurations | Full trials | Evidence |
+| --- | --- | ---: | --- |
+| Sreya | `0000`–`0011` | 120 | [logs/sreya](logs/sreya/README.md) |
+| Mikul | `0100`–`0111` | 120 | [logs/mikul](logs/mikul/README.md) |
+| Raghav | `1000`–`1011` | 120 | [logs/raghav](logs/raghav/README.md) |
+| Joshita | `1100`–`1111` | 120 | [logs/joshita](logs/joshita/) |
+
+Each share includes all three repeats. Sreya's repeat-2 run-level logs, environment
+files and pilots are in [repeat2-provenance](logs/sreya/repeat2-provenance/).
+The [repository results index](../docs/RESULTS_INDEX.md) also links the A100/L4
+engine comparisons. Mikul's `0100`–`0111` full-grid export is not present.
 
 Run from the repository root on the team's single-L4 GPU VM. This runner starts
 and stops its own vLLM and admission gate; stop other inference jobs first.

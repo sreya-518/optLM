@@ -7,7 +7,7 @@ budget, 26,112 tokens (`--max-total-tokens`; `--mem-fraction-static 0.85`); ever
 and rate grid as the four-factor ablation. Runner: `speculativedecoding/l4/run_l4_sglang.py`, a copy of
 `a100/run_a100_sglang.py` that changes only the GPU check, hourly price, KV budget and memory fraction.
 
-## Results (median of 3 repeats; vLLM = `logs/ablation/full/1111`)
+## Results (median of 3 repeats; vLLM = `ablations/logs/joshita/full/1111`)
 
 | Workload | Rate | SGLang SLO pass | SGLang p99 TTFT (s) | SGLang p99 TPOT (s) | SGLang tok/s | vLLM SLO pass | vLLM p99 TTFT (s) | vLLM p99 TPOT (s) | vLLM tok/s |
 |---|---|---|---|---|---|---|---|---|---|

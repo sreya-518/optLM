@@ -38,9 +38,9 @@ ALLOWED_ENV_DIFF = {"httpx"}
 
 # (setup label, GPU, engine, directory holding <config>/<workload>/rate-*/repeat-*/attempt-*/trial.json)
 SOURCES = [
-    ("L4 vLLM", "L4", "vLLM", ROOT / "contbatching" / "logs" / "ablation" / "full"),
+    ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "sreya" / "full"),
     ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "raghav" / "full"),
-    ("L4 vLLM", "L4", "vLLM", ROOT / "speculativedecoding" / "logs" / "ablation" / "full"),
+    ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "joshita" / "full"),
     ("L4 SGLang", "L4", "SGLang", ROOT / "speculativedecoding" / "logs" / "l4-sglang" / "full"),
     ("A100 vLLM", "A100", "vLLM", ROOT / "speculativedecoding" / "logs" / "a100" / "full"),
     ("A100 SGLang", "A100", "SGLang", ROOT / "speculativedecoding" / "logs" / "a100-sglang" / "full"),
