@@ -27,7 +27,7 @@ DATA = OUT / "figures" / "data"
 
 # (id, GPU, engine, results directory). Order is the legend order in every figure.
 SETUPS = [
-    ("l4vllm", "L4", "vLLM", LOGS / "ablation" / "full" / "1111"),
+    ("l4vllm", "L4", "vLLM", ROOT / "ablations" / "logs" / "joshita" / "full" / "1111"),
     ("l4sglang", "L4", "SGLang", LOGS / "l4-sglang" / "full" / "1111"),
     ("a100vllm", "A100", "vLLM", LOGS / "a100" / "full" / "1111"),
     ("a100sglang", "A100", "SGLang", LOGS / "a100-sglang" / "full" / "1111"),
