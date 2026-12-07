@@ -1,0 +1,11 @@
+2026-12-02 14:38:37,367 Trial failed: ablations/results/full/0110/agent/rate-8/repeat-1/attempt-001
+Traceback (most recent call last):
+  File "/opt/optlm/ablations/run.py", line 168, in run
+    upstream = stack.enter_context(pc.server(command, attempt / "server.log", args.port))
+  File "/usr/lib/python3.10/contextlib.py", line 492, in enter_context
+    result = _cm_type.__enter__(cm)
+  File "/usr/lib/python3.10/contextlib.py", line 135, in __enter__
+    return next(self.gen)
+  File "/opt/optlm/prefixcaching/benchmark.py", line 193, in server
+    probe.bind(("127.0.0.1", port))
+OSError: [Errno 98] Address already in use

@@ -5,6 +5,7 @@ Completed shares are grouped by person, with all original attempts preserved:
 | Person | Configurations | Full trials | Evidence |
 | --- | --- | ---: | --- |
 | Sreya | `0000`–`0011` | 120 | [logs/sreya](logs/sreya/README.md) |
+| Mikul | `0100`–`0111` | 120 | [logs/mikul](logs/mikul/README.md) |
 | Raghav | `1000`–`1011` | 120 | [logs/raghav](logs/raghav/README.md) |
 | Joshita | `1100`–`1111` | 120 | [logs/joshita](logs/joshita/) |
 

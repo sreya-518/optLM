@@ -1,0 +1,25 @@
+{
+  "person": "mikul",
+  "valid_trials": 120,
+  "expected_trials": 120,
+  "successful_requests": 120120,
+  "missing_trials": [],
+  "by_repeat": {
+    "0": 40,
+    "1": 40,
+    "2": 40
+  },
+  "by_config": {
+    "0100": 30,
+    "0101": 30,
+    "0110": 30,
+    "0111": 30
+  },
+  "invalid_completed_attempts_preserved": 0,
+  "failure_records_preserved": 4,
+  "protocol_ids": [
+    "d0d8a78a37c888ef254b6d301071c7e8e4a55c56728fe2dc058820cf2c4bffb0"
+  ],
+  "full_tree_manifest_sha256": "819e5a38ab86b979b12ad99c8c771a9069e05352def9e0ce9779dc8ab7b3dca1",
+  "note": "All attempt files were copied from the run's GCS output without modification. The standard report expects 480 team trials; its missing trials belong to other shares."
+}
