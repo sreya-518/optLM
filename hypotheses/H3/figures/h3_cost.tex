@@ -1,0 +1,26 @@
+% H3: $ per million output tokens at capacity, speculation off vs. n-gram vs. 1B draft model, L4 vLLM ($0.71/h).
+% Runs sd-r2 and sd-r3, 3 repeats each. Bars = mean, error bars = SD. Data: data/h3_cost.dat.
+\documentclass[border=5pt]{standalone}
+\input{../../style/optlm-pgfplots.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm},
+  width=6cm, height=6cm, ybar, /pgf/bar width=16pt, ymin=0,
+  symbolic x coords={Off,N-gram,1B-draft}, xmin=Off, xmax=1B-draft, xtick={Off,N-gram,1B-draft}, xticklabels={Off,N-gram,1B draft},
+  enlarge x limits=0.25]
+\nextgroupplot[title={(a) Chat}, ylabel={\$ per million output tokens}, ymax=0.8]
+\addplot+[error bars/.cd, y dir=both, y explicit]
+  table[x=label, y=chat, y error=chat_sd] {data/h3_cost.dat};
+\node[font=\scriptsize, text=blue, anchor=south] at (axis cs:Off,0.56) {0.39};
+\node[font=\scriptsize, text=blue, anchor=south] at (axis cs:N-gram,0.59) {0.59};
+\node[font=\scriptsize, align=center, anchor=south] at (axis cs:1B-draft,0) {fails\\SLO at\\every\\rate$^{*}$};
+\nextgroupplot[title={(b) Agent}, ymax=4]
+\addplot+[fill=red!30, draw=red, nodes near coords, point meta=explicit,
+  every node near coord/.append style={font=\scriptsize, text=red}]
+  table[x=label, y=agent, meta=agent] {data/h3_cost.dat};
+\end{groupplot}
+\node[anchor=north, font=\scriptsize, align=center] at ([yshift=-1.2cm]$(group c1r1.south)!0.5!(group c2r1.south)$)
+  {Lower is cheaper. L4, vLLM, \$0.71/h; 3 repeats. Bars: mean; error bar: $\pm$1 SD over repeats, not a confidence interval.\\
+   Speculation pays off on agents (cost halves) and costs more on chat. $^{*}$Counting only replies of 8+ tokens: \$0.59.};
+\end{tikzpicture}
+\end{document}
