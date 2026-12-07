@@ -1,5 +1,8 @@
 # Four-factor ablations
 
+Figure: [capacity of all 16 configurations](figures/ablation_capacity.pdf) ([PNG](figures/ablation_capacity.png)),
+from `python3 ablations/plot_capacity.py && bash hypotheses/style/build_figures.sh`.
+
 Completed shares are grouped by person, with all original attempts preserved:
 
 | Person | Configurations | Full trials | Evidence |
