@@ -5,6 +5,8 @@
 \usepgfplotslibrary{groupplots}
 \usetikzlibrary{calc}
 \pgfplotsset{compat=1.18}
+% Transparent background: no white legend box, so figures sit on any slide or page colour.
+\pgfplotsset{every axis legend/.append style={fill=none}}
 \pgfplotsset{
   rate axis/.style={xmode=log, log basis x=2, xmin=0.42, xmax=9.5,
                     xtick={0.5,1,2,4,8}, xticklabels={0.5,1,2,4,8}},
