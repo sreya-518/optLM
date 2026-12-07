@@ -1,8 +1,8 @@
 # Actual GCP spend
 
 What the project's runs actually cost on Google Cloud, compared with the list prices every result uses
-($0.71/h for an L4, $3.67/h for an A100 40 GB), and why they differ. Source: the billing exports of the team's
-GCP projects, read Dec 6–7, 2026 (see [Sources](#sources)).
+($0.71/h for an L4, $3.67/h for an A100 40 GB), and why they differ. Figures are from the team's
+GCP billing as of Dec 6–7, 2026.
 
 ## Budget
 
@@ -104,19 +104,3 @@ Iowa, ×1.54 for on-demand in Seoul, ×0.67 for Spot in Virginia.
 As of the exports, no GPU is running. One stopped L4 VM is kept until the report is final; its boot disk adds a
 few cents a day. A results bucket costs a few cents a month. Billing can arrive up to a day late, so the totals
 can still rise slightly.
-
-## Sources
-
-Each team member's billing exports, read in the GCP console on Dec 6–7, 2026. Some members' projects billed
-to more than one account (course credit, then another course's credit), so there are more exports than members.
-
-| Export | Covers | Before credits | File |
-|---|---|---:|---|
-| A | Sept 1–Dec 7 | $63.20 | [SKUs](billing/account-a-skus.csv) (33 non-zero SKUs) |
-| B | Sept–Dec 6 | $91.41 | [Project total](billing/account-b-project.csv), [SKUs](billing/account-b-skus.csv) |
-| C | Nov 1–Dec 6 | $53.82 | [Project services](billing/account-c-project-services.csv) |
-| D | Nov 1–Dec 6 | $66.19 | Console report |
-| E (three projects, two billing accounts) | Nov 17–Dec 6 | $109.53 | Console reports |
-| **Total** | | **$384.15** | |
-
-Exports B and C give costs but no hours.

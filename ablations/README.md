@@ -1,6 +1,7 @@
 # Four-factor ablations
 
-Figure: [capacity of all 16 configurations](figures/ablation_capacity.pdf) ([PNG](figures/ablation_capacity.png)),
+Figures: [capacity of all 16 configurations](figures/ablation_capacity.pdf) ([PNG](figures/ablation_capacity.png)) and
+[cumulative view, adding C, P, K, S in turn](figures/ablation_cumulative.pdf) ([PNG](figures/ablation_cumulative.png)),
 from `python3 ablations/plot_capacity.py && bash hypotheses/style/build_figures.sh`.
 
 Completed shares are grouped by person, with all original attempts preserved:
