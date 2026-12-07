@@ -1,0 +1,27 @@
+% Shared body for the H4 rate sweeps: (a) chat and (b) agent.
+% Before \input: \def\metric{tpot|ttft|tok}, \def\ylab{...}, \def\slo{value or empty}, and \pgfplotsset{h4 ticks/.style={ytick=..., yticklabels=...}}.
+\newcommand{\setupcurve}[3]{% #1 unused, #2 data file, #3 legend text
+  \addplot+[error bars/.cd, y dir=both, y explicit]
+    table[x=rate, y=\metric, y error minus=\metric_lo, y error plus=\metric_hi] {data/h4_#2.dat};
+  \ifx\withlegend\empty\else\addlegendentry{#3}\fi}
+\def\withlegend{yes}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=2cm},
+  rate axis, ymode=log, ylabel={\ylab}, h4 ticks]
+\nextgroupplot[title={(a) Chat}, xlabel={Arrival rate (requests/s)},
+  legend to name=h4legend, legend columns=4]
+  \setupcurve{}{l4vllm_chat}{L4, vLLM}
+  \setupcurve{}{l4sglang_chat}{L4, SGLang}
+  \setupcurve{}{a100vllm_chat}{A100, vLLM}
+  \setupcurve{}{a100sglang_chat}{A100, SGLang}
+  \ifx\slo\empty\else\sloline{\slo}\fi
+\nextgroupplot[title={(b) Agent}, xlabel={Arrival rate (sessions/s)}]
+  \def\withlegend{}
+  \setupcurve{}{l4vllm_agent}{}
+  \setupcurve{}{l4sglang_agent}{}
+  \setupcurve{}{a100vllm_agent}{}
+  \setupcurve{}{a100sglang_agent}{}
+  \ifx\slo\empty\else\sloline{\slo}\fi
+\end{groupplot}
+\node[anchor=north] at ($(group c1r1.south)!0.5!(group c2r1.south) + (0,-1.2cm)$) {\pgfplotslegendfromname{h4legend}};
+\end{tikzpicture}

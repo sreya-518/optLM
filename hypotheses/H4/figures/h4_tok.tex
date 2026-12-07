@@ -1,0 +1,8 @@
+% H4: Output throughput (tokens/s) vs. arrival rate, CPKS 1111, four serving setups. Points = median of 3 repeats, bars = min-max.
+% Data: data/h4_<setup>_<workload>.dat from hypotheses/H4/analyze_h4.py.
+\documentclass[border=5pt]{standalone}
+\input{../../style/optlm-pgfplots.tex}
+\begin{document}
+\def\metric{tok}\def\ylab{Output throughput (tokens/s)}\def\slo{}\pgfplotsset{h4 ticks/.style={ytick={50,100,200,500,1000}, yticklabels={50,100,200,500,1000}}}
+\input{h4_curves.tex}
+\end{document}

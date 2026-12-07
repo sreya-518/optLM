@@ -16,6 +16,8 @@ including the three-repeat ablation shares and both serving engines on A100.
 | [pagedattention](pagedattention/README.md) | PagedAttention versus reservation-based concurrency limits and [results](pagedattention/RESULTS.md) |
 | [prefixcaching](prefixcaching/README.md) | Prefix caching off/on, [results](prefixcaching/RESULTS.md) and [replay validation](prefixcaching/VALIDATION.md) |
 | [speculativedecoding](speculativedecoding/README.md) | Speculative decoding, draft-model memory fit and [results](speculativedecoding/RESULTS.md) |
+| [hypotheses](hypotheses/README.md) | One folder per hypothesis (H1–H4): status, answer so far, analysis and figures |
+| [cost](cost/README.md) | [$ per 1,000 requests table](cost/cost_table.md) and a monthly cost calculator for a team's traffic |
 
 The earlier Qwen static/continuous batching proof of concept is retained in
 [contbatching/POC_Cont_Batching.ipynb](contbatching/POC_Cont_Batching.ipynb).

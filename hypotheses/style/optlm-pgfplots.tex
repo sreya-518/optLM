@@ -1,0 +1,14 @@
+% OptLM shared pgfplots setup: default pgfplots look, no custom styling.
+% Only what the data needs: the arrival-rate axis (ticks 0.5, 1, 2, 4, 8) and a dotted SLO line.
+% Works with pdflatex, xelatex or tectonic.
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+  rate axis/.style={xmode=log, log basis x=2, xmin=0.42, xmax=9.5,
+                    xtick={0.5,1,2,4,8}, xticklabels={0.5,1,2,4,8}},
+}
+% \sloline{y}: dotted horizontal SLO limit across a rate axis
+\newcommand{\sloline}[1]{\addplot[black, dotted, forget plot] coordinates {(0.42,#1) (9.5,#1)};
+  \node[anchor=south east, font=\scriptsize] at (axis cs:9.5,#1) {SLO};}

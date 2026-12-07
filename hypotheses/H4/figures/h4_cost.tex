@@ -1,0 +1,20 @@
+% H4: $ per million output tokens at capacity (team grid rule), CPKS 1111. Bars = mean of 3 repeats, error bars = SD.
+% L4 $0.71/h, A100 $3.67/h. Data: data/h4_cost_{chat,agent}.dat from hypotheses/H4/analyze_h4.py.
+% Caption note: A100 vLLM (*) passes the top tested rate, so its cost is an upper bound.
+\documentclass[border=5pt]{standalone}
+\input{../../style/optlm-pgfplots.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[ybar, symbolic x coords={L4-vLLM,L4-SGLang,A100-vLLM,A100-SGLang}, xtick=data,
+  xticklabels={{L4\\vLLM},{L4\\SGLang},{A100\\vLLM$^{*}$},{A100\\SGLang}}, xticklabel style={align=center},
+  ymin=0, ylabel={\$ per million output tokens}, enlarge x limits=0.2,
+  legend pos=north west, nodes near coords, point meta=explicit,
+  every node near coord/.append style={font=\scriptsize}]
+\addplot+[error bars/.cd, y dir=both, y explicit]
+  table[x=label, y=usd, y error=usd_sd, meta=usd] {data/h4_cost_chat.dat};
+\addplot+[error bars/.cd, y dir=both, y explicit]
+  table[x=label, y=usd, y error=usd_sd, meta=usd] {data/h4_cost_agent.dat};
+\legend{Chat, Agent}
+\end{axis}
+\end{tikzpicture}
+\end{document}
