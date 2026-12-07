@@ -1,0 +1,40 @@
+SKU,SKU ID,Service,Actual cost,Live cost,Subtotal
+Nvidia L4 GPU attached to Spot Preemptible VMs running in Singapore,FC32-2A77-47ED,Compute Engine,$30.08,~$0.00,~$30.08
+Earth Engine Compute (Online),6A24-73A7-3AEB,Earth Engine,$12.08,~$0.00,~$12.08
+Spot Preemptible G2 Instance Core running in Singapore,5C07-EBB4-7117,Compute Engine,$10.74,~$0.00,~$10.74
+Spot Preemptible G2 Instance Ram running in Singapore,B5F1-DF1E-DAE8,Compute Engine,$5.02,~$0.00,~$5.02
+Balanced PD Capacity in Singapore,16D2-FC49-A127,Compute Engine,$2.07,~$0.00,~$2.07
+Balanced PD Capacity in Virginia,7D52-6D58-14FF,Compute Engine,$2.07,~$0.00,~$2.07
+Balanced PD Capacity,6AE1-525F-8B80,Compute Engine,$1.88,~$0.00,~$1.88
+Storage PD Snapshot in US,34CF-7D88-5D40,Compute Engine,$0.71,~$0.00,~$0.71
+Storage PD Snapshot in Singapore,EC5A-D05B-E188,Compute Engine,$0.52,~$0.00,~$0.52
+Artifact Registry Storage,8502-299A-ABAF,Artifact Registry,$0.40,~$0.00,~$0.40
+Networking Cloud NAT IP Usage,8515-9425-D2CE,Networking,$0.37,~$0.00,~$0.37
+Networking Cloud Nat Gateway Uptime,32E2-4EFC-EF9F,Networking,$0.10,~$0.00,~$0.10
+Network Intelligence Center Network Analyzer Resource Hours,9BF8-CD36-F9B8,Networking,$0.09,~$0.00,~$0.09
+Network Intelligence Center Topology and Google Cloud Performance Resource Hours,D9AD-28F8-05D8,Networking,$0.09,~$0.00,~$0.09
+Network Intelligence Center Internet to Google Cloud Performance Resource Hours,BDBA-22FA-3925,Networking,$0.06,~$0.00,~$0.06
+Networking Cloud Nat Data Processing,015F-5732-FFF0,Networking,$0.02,~$0.00,~$0.02
+Standard Storage US Multi-region,0D5D-6E23-4250,Cloud Storage,$0.01,~$0.00,~$0.01
+Network Internet Data Transfer Out from Singapore to Apac(Excluding Korea and Indonesia),400E-0B94-6FB4,Compute Engine,$0.00,~$0.00,~$0.00
+Network Internet Data Transfer Out from Singapore to Americas,2DF7-CD55-4181,Compute Engine,$0.00,~$0.00,~$0.00
+Network Data Transfer Out via Carrier Peering Network - APAC Based,9428-46F3-3796,Compute Engine,$0.00,~$0.00,~$0.00
+Network Inter Zone Data Transfer Out,DE9E-AFBC-A15A,Compute Engine,$0.00,~$0.00,~$0.00
+Active Logical Storage,947D-3B46-7781,BigQuery,$0.00,~$0.00,~$0.00
+Licensing Fee for Standard Plan,3C72-F9DA-3402,Deep Learning VM,$0.00,~$0.00,~$0.00
+Licensing Fee for Standard Plan,4454-774D-CBF3,Deep Learning VM,$0.00,~$0.00,~$0.00
+Licensing Fee for Standard Plan,8BC1-A40E-108A,Deep Learning VM,$0.00,~$0.00,~$0.00
+Licensing Fee for Standard Plan,BCC8-D7D9-731E,Deep Learning VM,$0.00,~$0.00,~$0.00
+Licensing Fee for Standard Plan,D81F-A014-2EF8,Deep Learning VM,$0.00,~$0.00,~$0.00
+Log Storage cost,143F-A1B0-E0BE,Cloud Logging,$0.00,~$0.00,~$0.00
+Long Term Logical Storage,993F-6B6B-DCC4,BigQuery,$0.00,~$0.00,~$0.00
+Network Data Transfer In from Google Services from Singapore to Singapore,C60B-9B3C-B624,Compute Engine,$0.00,~$0.00,~$0.00
+Network Data Transfer In via Carrier Peering Network - APAC Based,0B29-DA5B-5E84,Compute Engine,$0.00,~$0.00,~$0.00
+Network Data Transfer to Google Services from Singapore to Singapore,EA96-9836-7E58,Compute Engine,$0.00,~$0.00,~$0.00
+Network Inter Zone Data Transfer In,D0CC-50DF-59D2,Compute Engine,$0.00,~$0.00,~$0.00
+Network Internet Data Transfer In from Americas to Singapore,0DAE-9664-F677,Compute Engine,$0.00,~$0.00,~$0.00
+Network Internet Data Transfer In from Apac(Excluding Korea and Indonesia) to Singapore,430F-7587-F336,Compute Engine,$0.00,~$0.00,~$0.00
+Network Internet Data Transfer In from EMEA to Singapore,FD99-2853-868C,Compute Engine,$0.00,~$0.00,~$0.00
+Network Internet Data Transfer Out from Singapore to EMEA,77FA-B1DB-31D7,Compute Engine,$0.00,~$0.00,~$0.00
+Secret version replica storage,7756-ADEF-84F4,Secret Manager,$0.00,~$0.00,~$0.00
+Subtotal,,,,,~$66.31

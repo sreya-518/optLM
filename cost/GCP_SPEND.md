@@ -14,10 +14,12 @@ $113 of measured runs.
 | Speculative decoding (also ran the ablation share 1100–1111, repeat 2 of 0000–0011, and the A100 runs) | $100.00 | $109.53 | −$9.53 (covered by pending credit from another course) |
 | Continuous batching (also ran the ablation share 0000–0011, repeats 0 and 1) | $100.00 | $66.19 | $33.81 |
 | PagedAttention | $100.00 | pending | |
-| Prefix caching | $100.00 | pending | |
+| Prefix caching (also ran the ablation share 1000–1011, all three repeats) | $100.00 | $145.23 | −$45.23 (usage covered by credits across two billing accounts) |
 | **Team** | **$400.00** | **pending** | |
 
 Each team member's total comes from their own billing export. If the team total exceeds $400, the report says so.
+The three reported workstreams total **$320.95 before credits**, leaving **$79.05 of the team allocation**
+before PagedAttention is included. The team total is still pending that workstream's billing export.
 
 ## Speculative-decoding workstream
 
@@ -133,3 +135,58 @@ given above, so the +20% over $0.71 is the larger machine (8 cores and 32 GiB in
 | **Paid** | **$0.00** |
 
 The VM is stopped but kept until the report is final, so its disk adds a little each day until it is deleted.
+
+## Prefix-caching workstream
+
+Project `coms-4995-514220` (Raghav): prefix-caching experiments and the ablation share CPKS 1000–1011,
+all three repeats. Billing was moved from Foundation Model Engineer to Agentic AI during the runs.
+Reports checked in the GCP console on Dec 6, 2026 show **$145.23 before credits and $0.00 after credits**.
+This is $45.23 above the workstream's $100 course allocation; the reports show that credits covered the
+usage, rather than an out-of-pocket payment.
+
+### Billing accounts and sources
+
+| Billing account | Report range | Project usage before credits | After credits | Source |
+|---|---|---:|---:|---|
+| Foundation Model Engineer | September–December 2026, as of Dec 6 | $91.41 | $0.00 | [Project report](billing/raghav/foundation-project.csv) |
+| Agentic AI | Nov 1–Dec 6, 2026 | $53.82 | $0.00 | [Project-filtered service report](billing/raghav/agentic-project-services.csv) and console total |
+| **Total** | | **$145.23** | **$0.00** | |
+
+The Foundation report is grouped by project and contains only `coms-4995-514220`. GCP expanded its
+custom Sep 8–Dec 6 range to whole months because the chart used monthly grouping; future dates contain
+no actual usage as of this check. The Agentic report explicitly filters to this project. Its displayed
+service rows add to $53.81 ($53.09 Compute Engine + $0.72 Networking); the console's aggregate is $53.82
+because rows are rounded independently. Both reports show offsetting credits under "Other savings".
+The exports do not identify the credit program, so the $100 allocation above is a budget comparison,
+not an allocation of individual credit transactions.
+
+The supplied [Foundation SKU export](billing/raghav/foundation-skus.csv) totals $91.41 and matches the
+project report. The supplied [Agentic account-wide SKU export](billing/raghav/agentic-account-skus.csv)
+totals $66.31, but includes other projects. Filtering in the console removes Earth Engine ($12.08),
+Artifact Registry ($0.40), and Cloud Storage ($0.01): $66.31 − $12.49 = $53.82. Those charges are excluded
+from this workstream.
+
+### GPU machines and everything else
+
+SKU costs below are sums of the displayed, cent-rounded rows in the supplied exports. The project-filtered
+Agentic service report confirms that Compute Engine and Networking are the project's only charged services.
+
+| Item | Foundation Model Engineer | Agentic AI | Combined |
+|---|---:|---:|---:|
+| L4 GPU machines (GPU, CPU cores and RAM) | $25.36 | $45.84 | **$71.20** |
+| Snapshots (storage and snapshot upload/download/transfer) | $36.85 | $1.23 | $38.08 |
+| Balanced persistent disks | $28.07 | $6.02 | $34.09 |
+| Networking (Cloud NAT and Network Intelligence Center) | $1.09 | $0.73 | $1.82 |
+| Aggregate minus summed rounded SKU rows | $0.04 | $0.00 | $0.04 |
+| **Total before credits** | **$91.41** | **$53.82** | **$145.23** |
+| Credits (aggregate) | −$91.41 | −$53.82 | −$145.23 |
+| **After credits** | **$0.00** | **$0.00** | **$0.00** |
+
+The Foundation machine charges include on-demand L4s in Singapore, Las Vegas and the Americas, plus Spot
+L4s in Singapore and Virginia. The Agentic machine charges are Singapore Spot L4 usage. Snapshot operations
+and retained disks account for $72.17, slightly more than the $71.20 spent on GPU machines.
+
+These exports contain costs but no usage quantities or hours, so exact GPU-hours, realized hourly machine
+prices and an equivalent cost at $0.71/h cannot be calculated from them. The normalized cost table and
+calculator continue to use the common reference prices described above. Billing can arrive late, and any
+retained disks or snapshots can add charges after this report date.
