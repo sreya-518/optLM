@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Serving Cost Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for teams choosing how to self-host an LLM
+   IDEA an annual-report cost page: one big verdict figure, ruled options below it
+   PICTURE mode 1: four setup tabs with bill bars; mode 2: ranked rows of measured optimization combinations with on/off pills
+   COLOUR white / black, vermilion #ff4a1c as the one solid mark; night: vermilion on #120d0b
+   TYPE Sofia Sans Condensed 800 for figures and titles + Instrument Sans for text
+   LAYOUT laptop: mode switch on top, inputs left (1/3), verdict + options + panel right; phone: verdict pinned, inputs, options */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mut:light-dark(#5d5a58,#b3a9a4);--rule:light-dark(#e3e0de,#3a2f2a);--panel:light-dark(#f6f4f2,#1c1511);--red:#ff4a1c;--redsoft:light-dark(#ffd2c4,#5a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 28px}
+h1,.big,.tb b,.kf b,.rv b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.2vw,38px)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.lede{color:var(--mut);margin:4px 0 0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);border-radius:8px;overflow:hidden;min-width:min(100%,420px)}
+.modes button,.seg button{border:0;border-radius:0;min-height:42px;background:var(--bg)}
+.modes button+button,.seg button+button{border-left:1px solid var(--ink)}
+.modes button[aria-selected=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,2.5vw,32px);margin-top:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.full{grid-column:1/-1}
+label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=number]{width:100%;font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;padding:8px 10px;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{font:600 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.hide{display:none!important}
+.i{width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;font:700 12px Georgia,serif;font-style:italic;display:inline-grid;place-items:center;flex:none;color:var(--mut);border-color:color-mix(in srgb,var(--ink) 30%,transparent);position:relative;vertical-align:middle}
+.i::after{content:"";position:absolute;inset:-11px}
+.prices{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.verdict{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.big{font-size:clamp(40px,5.2vw,60px);color:var(--red);white-space:nowrap}
+.big small{font-size:.38em;color:var(--ink);letter-spacing:0;margin-left:4px}
+.vt{flex:1 1 16em}
+.vt b{display:block}
+.vt span{color:var(--mut);font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tb{display:block;text-align:left;border-radius:8px;padding:10px;min-height:92px;border:1px solid var(--rule)}
+.tb[aria-selected=true],.row[aria-selected=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red);background:color-mix(in srgb,var(--red) 6%,var(--bg))}
+.tb .n{display:block;font-weight:600}
+.tb b{display:block;font-size:24px;margin:4px 0 6px;white-space:nowrap}
+.track{position:relative;height:10px;background:var(--rule);border-radius:2px}
+.bill{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:2px}
+.floor{position:absolute;inset:2px auto 2px 0;background:var(--redsoft);border-radius:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.rows{display:grid;gap:4px;margin-top:6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) 6.5em;gap:12px;align-items:center;text-align:left;border-radius:6px;padding:6px 10px;min-height:44px;border:1px solid transparent;font-weight:400}
+.row:hover{border-color:var(--rule)}
+.row.slow{color:var(--mut)}
+.pills{display:flex;gap:3px}
+.pl{width:26px;height:22px;border-radius:4px;display:grid;place-items:center;font:700 12px "Instrument Sans",sans-serif;background:var(--ink);color:var(--bg)}
+.pl.off{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--rule);text-decoration:line-through}
+.rd{font-size:14px}
+.rd .track{margin-top:4px;height:8px}
+.rv{text-align:right;white-space:nowrap}
+.rv b{font-size:20px}
+.rv span{display:block;font-size:12px;color:var(--mut)}
+.slowbox{margin-top:8px;border-top:1px solid var(--rule);padding-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 8px;min-height:36px;font-weight:400;font-size:12px;color:var(--mut);border:1px solid var(--rule)}
+.chip .pl{width:18px;height:18px;font-size:10px}
+.chip[aria-selected=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 6%,var(--bg))}
+.tp{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin-top:10px}
+.tp h2{font-size:17px;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gpus{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.gpu{width:11px;height:14px;border-radius:2px;background:var(--ink)}
+.gpu.a{width:16px}
+.kfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px 14px;margin:6px 0 10px}
+.kf{font-size:13px;color:var(--mut)}
+.kf b{display:block;font-size:22px;color:var(--ink);white-space:nowrap}
+.sum{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:14px}
+.sum td{padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+.sum td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.sum tr.tot td{border-bottom:2px solid var(--ink);font-weight:700}
+.na{color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mut);align-items:center;font-weight:400}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.scroll{overflow-x:auto}
+#pop{margin:0;inset:auto;position:fixed;max-width:min(340px,calc(100vw - 32px));padding:14px 16px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 8px 24px #0003;font-size:14px}
+#pop b{display:block;margin-bottom:4px;font-size:15px}
+#pop p{margin:0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.result{display:contents}.verdict{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}.out{order:1}.big{font-size:40px}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.lede{display:none}.vt span{display:none}.row{grid-template-columns:auto minmax(0,1fr) auto}.rd .t{display:none}}
+@media(prefers-reduced-motion:no-preference){.bill,.floor{transition:width .3s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>What would it cost to serve your traffic?</h1>
+      <p class="lede">Llama 3.1 8B, priced from the OptLM measurements: GPUs needed to stay fast enough, and the monthly bill.</p>
+    </div>
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" data-v="setups">Compare GPUs &amp; engines</button>
+      <button type="button" role="tab" data-v="opts">Optimizations on L4</button>
+    </div>
+  </div>
+  <div class="grid">
+    <form class="panel" id="f" autocomplete="off">
+      <div class="seg" role="tablist" aria-label="Traffic type">
+        <button type="button" role="tab" data-m="mixed">Mixed</button>
+        <button type="button" role="tab" data-m="chat">Chat only</button>
+        <button type="button" role="tab" data-m="agent">Agents only</button>
+      </div>
+      <div class="fields">
+        <div id="w-chat"><label for="chat">Chat requests / day <button type="button" class="i" data-i="chat" aria-label="About chat requests">i</button></label><input id="chat" type="number" min="0" step="1000" inputmode="numeric"></div>
+        <div id="w-agent"><label for="agent">Agent tasks / day <button type="button" class="i" data-i="agent" aria-label="About agent tasks">i</button></label><input id="agent" type="number" min="0" step="1000" inputmode="numeric"></div>
+        <div class="full"><label for="peak">Busiest hour ÷ daily average <button type="button" class="i" data-i="peak" aria-label="About the busiest hour">i</button></label><input id="peak" type="number" min="1" step="0.5"></div>
+        <div><label for="pl4">L4 $ / hour <button type="button" class="i" data-i="price" aria-label="About prices">i</button></label><input id="pl4" type="number" min="0" step="0.01"></div>
+        <div id="w-a100"><label for="pa100">A100 $ / hour</label><input id="pa100" type="number" min="0" step="0.01"></div>
+      </div>
+      <div class="prices"><span id="plist"></span><button type="button" id="reset">List prices</button></div>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <div class="verdict">
+        <div class="big" id="vn"></div>
+        <div class="vt"><b id="vk"></b><span id="vs"></span></div>
+      </div>
+      <div class="out">
+        <div id="view"></div>
+        <div class="tp" id="tp"></div>
+        <div class="legend">
+          <span><i class="track" style="width:12px;height:9px;background:var(--red)"></i>Monthly bill</span>
+          <span><i class="track" style="width:12px;height:9px;background:var(--redsoft)"></i>Floor <button type="button" class="i" data-i="floor" aria-label="About the floor">i</button></span>
+          <span>≤ upper bound <button type="button" class="i" data-i="le" aria-label="About the ≤ mark">i</button></span>
+        </div>
+        <p class="note" id="note"></p>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="pop" popover role="dialog" aria-labelledby="pop-t"><b id="pop-t"></b><p id="pop-p"></p></div>
+
+<script>
+{
+// [setup, config, workload, capacity (lowest of 3 repeats, per s), servable, passed top rate, $/1k requests, $/1k agent tasks, $/M output tokens, capacity per repeat] at list price
+const D=[["L4 vLLM","1111","chat",2,true,false,0.10426,null,0.6212,"2 2 2"],["L4 vLLM","1111","agent",1,true,false,0.04085,0.20467,1.7729,"1 1 1"],["L4 vLLM","0000","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","0000","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","0001","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","0001","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","0010","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","0010","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","0011","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","0011","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1000","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","1000","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1001","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","1001","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1010","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","1010","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1011","chat",null,false,false,null,null,null,"none none none"],["L4 vLLM","1011","agent",0.5,true,false,0.07957,0.39866,3.4534,"0.5 0.5 0.5"],["L4 vLLM","1100","chat",2,true,false,0.10462,null,0.6234,"2 2 2"],["L4 vLLM","1100","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1101","chat",2,true,false,0.1044,null,0.6221,"2 2 2"],["L4 vLLM","1101","agent",null,false,false,null,null,null,"none none none"],["L4 vLLM","1110","chat",2,true,false,0.10454,null,0.6229,"2 2 2"],["L4 vLLM","1110","agent",0.5,true,false,0.08081,0.40488,3.5073,"0.5 0.5 0.5"],["L4 SGLang","1111","chat",1,true,false,0.20163,null,1.2014,"1 1 1"],["L4 SGLang","1111","agent",0.5,true,false,0.07958,0.3987,3.4537,"0.5 0.5 0.5"],["A100 vLLM","1111","chat",8,true,true,0.13552,null,0.8075,"8 8 8"],["A100 vLLM","1111","agent",8,true,true,0.03007,0.15063,1.3049,"8 8 8"],["A100 SGLang","1111","chat",2,true,true,0.2665,null,1.5879,"2 8 8"],["A100 SGLang","1111","agent",4,true,true,0.04026,0.20168,1.747,"8 4 8"]];
+const LIST={L4:0.71,A100:3.67},HOURS=730,DAYS=HOURS/24;
+const SETUPS=["L4 vLLM","L4 SGLang","A100 vLLM","A100 SGLang"];
+const TECH=[["C","cb","Continuous batching"],["P","pa","PagedAttention"],["K","pc","Prefix caching"],["S","sd","Speculative decoding"]];
+const INFO={
+  cb:["C: Continuous batching","New requests join the running batch as soon as any request finishes, instead of waiting for the whole batch. Off: requests go in fixed groups that must all finish first."],
+  pa:["P: PagedAttention","Stores each request's memory (KV cache) in small pages, so the GPU fits many more requests at once. Off: memory is reserved for the longest possible answer, which caps how many requests run together."],
+  pc:["K: Prefix caching","Reuses work already done for text the model has seen before. Agents resend their growing history at every step, so this saves them the most."],
+  sd:["S: Speculative decoding","Guesses the next few words cheaply (here by matching earlier text, n-gram) and lets the model check them in one pass. Helps agents; on chat it adds a little delay."],
+  chat:["Chat requests","One question, one answer: about 107 prompt and 168 output tokens on average, from real LMSYS-Chat-1M prompts."],
+  agent:["Agent tasks","One task is one HotpotQA question answered with Wikipedia search: about 5 model calls, each resending the growing history, about 23 output tokens per call."],
+  peak:["Busiest hour","Your busiest hour's traffic divided by the day's average. Our measurements already include short bursts (BurstGPT arrivals), so use 1 for traffic that is even through the day."],
+  price:["Prices","Default: Google Cloud on-demand list prices in Iowa, L4 $0.71/h (g2-standard-4) and A100 40 GB $3.67/h (a2-highgpu-1g). Our real bills: Spot about $0.47 and $1.73; on-demand L4 outside Iowa $0.90 to $1.10."],
+  cap:["Capacity","The highest tested rate (0.5, 1, 2, 4 or 8 per second) where the 99th-percentile wait for the first word stays under 2 s and for each next word under 0.1 s, with every lower rate passing too. The calculator uses the lowest of 3 repeats."],
+  floor:["Floor","What your traffic would cost if the GPUs were always exactly full: traffic × cost per request at capacity. The real bill lies between the floor and the monthly bill, because GPUs are rented whole and sit partly idle."],
+  le:["≤ upper bound","The setup still met the speed target at 8 per second, the highest rate we tested. Its real capacity is higher, so it may need fewer GPUs and cost less than shown."],
+  mix:["Mixed traffic","Adds each workload's share of a GPU. Chat and agents were measured separately, so a mix on the same GPU is an estimate."],
+  slow:["Too slow","With these optimizations off, even 0.5 requests (or agent tasks) per second misses the speed target, so no number of GPUs makes it work at this price."]
+};
+const DEF={view:"setups",mode:"mixed",chat:200000,agent:20000,peak:1,pl4:0.71,pa100:3.67,ps:"L4 vLLM",pc:"1111"};
+const $=id=>document.getElementById(id);
+const usd=(v,d=0)=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const n0=v=>v.toLocaleString("en-US",{maximumFractionDigits:0});
+const n2=v=>v.toLocaleString("en-US",{maximumFractionDigits:2});
+const row=(s,c,w)=>D.find(x=>x[0]===s&&x[1]===c&&x[2]===w);
+const CONFIGS=[...new Set(D.filter(r=>r[0]==="L4 vLLM").map(r=>r[1]))];
+const desc=c=>{const off=TECH.filter((_,i)=>c[i]==="0").map(t=>t[2]);return off.length?"Without "+off.join(", ").replace(/, ([^,]*)$/," and $1"):"All four on"};
+const pills=c=>`<span class="pills" aria-label="${desc(c)}">${TECH.map((t,i)=>`<i class="pl${c[i]==="1"?"":" off"}">${t[0]}</i>`).join("")}</span>`;
+
+let st={...DEF};
+try{const s=JSON.parse(localStorage.getItem("optlm-calc3")||"null");if(s)st={...st,...s}}catch(e){}
+const nums=["chat","agent","peak","pl4","pa100"];
+const fillNums=()=>nums.forEach(k=>$(k).value=st[k]);
+function fill(){
+  document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===st.mode));
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===st.view));
+  $("w-chat").classList.toggle("hide",st.mode==="agent");
+  $("w-agent").classList.toggle("hide",st.mode==="chat");
+  $("w-a100").classList.toggle("hide",st.view==="opts");
+  $("plist").textContent=st.view==="opts"?"List $0.71 · Spot ~$0.47":"List $0.71 / $3.67 · Spot ~$0.47 / $1.73";
+  $("note").textContent=st.view==="opts"
+    ?"Four-factor ablation on one L4 with vLLM, 3 repeats each. Combinations without continuous batching but with PagedAttention (0100–0111) are not measured yet, so they are not listed."
+    :"Every setup has all four optimizations on (the only combination measured on SGLang and the A100). Shared OptLM traffic: 1,000 LMSYS-Chat-1M prompts, 200 HotpotQA agent tasks, BurstGPT arrivals; vLLM 0.31.0, SGLang 0.5.21.";
+}
+const traffic=()=>({chat:st.mode==="agent"?0:st.chat,agent:st.mode==="chat"?0:st.agent});
+
+function est(setup,c){
+  const gpu=setup.split(" ")[0],price=gpu==="L4"?st.pl4:st.pa100,scale=price/LIST[gpu],t=traffic();
+  let load=0,floor=0,top=false,parts=[];
+  for(const w of ["chat","agent"]){
+    const per=t[w];
+    if(!(per>0))continue;
+    const r=row(setup,c,w);
+    if(!r||!r[4])return {err:"slow",w};
+    const k=w==="chat"?r[6]:r[7],rate=per/86400*st.peak,share=rate/r[3],unit=k/1000*scale;
+    load+=share;floor+=per*DAYS*unit;top=top||r[5];
+    parts.push({w,per,rate,cap:r[3],reps:r[9],share,unit,m:r[8]*scale});
+  }
+  if(!parts.length)return {err:"none"};
+  const gpus=Math.max(1,Math.ceil(load-1e-9));
+  return {gpu,price,load,gpus,bill:gpus*price*HOURS,floor,top,parts};
+}
+
+function verdict(best,label){
+  const any=traffic().chat>0||traffic().agent>0;
+  if(!best){$("vn").textContent="—";$("vk").textContent=any?"Nothing measured can serve this":"Enter your traffic";$("vs").textContent="";return}
+  const e=best.e,t=e.top?"≤ ":"";
+  $("vn").innerHTML=t+usd(e.bill)+"<small>/ month</small>";
+  $("vk").textContent=`Cheapest: ${label}, ${e.gpus} GPU${e.gpus>1?"s":""}`;
+  $("vs").textContent=`At ${usd(e.price,2)}/h. Floor if always full: ${t}${usd(e.floor)}.`;
+}
+
+function render(){
+  fill();
+  if(st.view==="setups"){
+    const res=SETUPS.map(s=>({s,e:est(s,"1111")}));
+    const ok=res.filter(x=>!x.e.err).sort((a,b)=>a.e.bill-b.e.bill),max=Math.max(1,...ok.map(x=>x.e.bill));
+    verdict(ok[0],ok[0]?.s);
+    $("view").innerHTML=`<div class="tabs" role="tablist" aria-label="Serving setup">${res.map(({s,e})=>{
+      const t=e.top?"≤ ":"";
+      const body=e.err?`<b class="na">—</b><span class="na">${e.err==="slow"?"Too slow":"No traffic"}</span>`:`<b>${t}${usd(e.bill)}</b><div class="track"><div class="bill" style="width:${100*e.bill/max}%"></div><div class="floor" style="width:${100*e.floor/max}%"></div></div>`;
+      return `<button type="button" class="tb" role="tab" data-s="${s}" aria-selected="${s===st.ps}" tabindex="${s===st.ps?0:-1}"><span class="n">${s}</span>${body}</button>`;
+    }).join("")}</div>`;
+    const sel=res.find(x=>x.s===st.ps)||res[0];
+    panel(sel.s,"1111",sel.e,sel.s);
+  }else{
+    const res=CONFIGS.map(c=>({c,e:est("L4 vLLM",c)}));
+    const ok=res.filter(x=>!x.e.err).sort((a,b)=>a.e.bill-b.e.bill),max=Math.max(1,...ok.map(x=>x.e.bill));
+    const slow=res.filter(x=>x.e.err).sort((a,b)=>b.c.localeCompare(a.c));
+    verdict(ok[0],ok[0]&&desc(ok[0].c).toLowerCase());
+    if(!res.some(x=>x.c===st.pc))st.pc="1111";
+    $("view").innerHTML=`<div class="legend" style="margin-top:12px">${TECH.map(t=>`<span><i class="pl">${t[0]}</i>${t[2]} <button type="button" class="i" data-i="${t[1]}" aria-label="About ${t[2]}">i</button></span>`).join("")}</div>
+      <div role="tablist" aria-label="Optimization combination"><div class="rows">${ok.map(({c,e})=>{
+        const sel=c===st.pc,t=e.top?"≤ ":"";
+        return `<button type="button" role="tab" class="row" data-c="${c}" aria-selected="${sel}" tabindex="${sel?0:-1}">${pills(c)}<div class="rd"><span class="t">${desc(c)}</span><div class="track"><div class="bill" style="width:${100*e.bill/max}%"></div><div class="floor" style="width:${100*e.floor/max}%"></div></div></div><div class="rv"><b>${t}${usd(e.bill)}</b><span>${e.gpus} GPU${e.gpus>1?"s":""}</span></div></button>`;
+      }).join("")}</div>${slow.length?`<div class="slowbox"><div class="key">Too slow at any number of GPUs (${slow.length}) <button type="button" class="i" data-i="slow" aria-label="About too slow">i</button></div><div class="chips">${slow.map(({c,e})=>`<button type="button" role="tab" class="chip" data-c="${c}" aria-selected="${c===st.pc}" tabindex="${c===st.pc?0:-1}" aria-label="${desc(c)}: too slow on ${e.w}">${pills(c)}<span>${e.w}</span></button>`).join("")}</div></div>`:""}</div>`;
+    const sel=res.find(x=>x.c===st.pc);
+    panel("L4 vLLM",sel.c,sel.e,desc(sel.c));
+  }
+  try{localStorage.setItem("optlm-calc3",JSON.stringify(st))}catch(e){}
+}
+
+function panel(s,c,e,title){
+  const tp=$("tp"),[g]=s.split(" ");
+  const head=st.view==="opts"?`${pills(c)} ${title}`:title;
+  if(e.err){tp.innerHTML=`<h2>${head}</h2><p class="na" style="margin:0">${e.err==="slow"?`Too slow on ${e.w}: even 0.5 per second misses the speed target, so no number of GPUs makes it work. <button type="button" class="i" data-i="slow" aria-label="About too slow">i</button>`:"Enter some traffic."}</p>`;return}
+  const t=e.top?"≤ ":"",unit={chat:"requests",agent:"tasks"};
+  const blocks=Array.from({length:Math.min(e.gpus,30)},()=>`<i class="gpu${g==="A100"?" a":""}"></i>`).join("")+(e.gpus>30?` +${e.gpus-30}`:"");
+  const kf=[`<div class="kf"><b>${t}${e.gpus} ${g}</b>GPU${e.gpus>1?"s":""} (${n2(e.load)} of capacity)</div>`,`<div class="kf"><b>${t}${usd(e.bill)}</b>per month</div>`,`<div class="kf"><b>${t}${usd(e.floor)}</b>floor</div>`];
+  e.parts.forEach(p=>kf.push(`<div class="kf"><b>${t}${usd(p.m,2)}</b>per M ${p.w} output tokens</div>`));
+  const rows=e.parts.map(p=>`<tr><td>${p.w==="chat"?"Chat":"Agents"}: ${n0(p.per)}/day ÷ 86,400 s${st.peak!==1?" × "+n2(st.peak):""} = ${n2(p.rate)}/s ÷ capacity ${p.cap}/s <span class="na">(repeats: ${p.reps})</span></td><td>${n2(p.share)} GPU</td></tr>`);
+  rows.push(`<tr class="tot"><td>${t}${e.gpus} GPU${e.gpus>1?"s":""} × ${usd(e.price,2)}/h × ${HOURS} h</td><td>${t}${usd(e.bill)}</td></tr>`);
+  rows.push(`<tr><td>Floor: ${e.parts.map(p=>`${n0(p.per)} ${unit[p.w]} × ${n2(DAYS)} days × ${usd(p.unit*1000,3)}/1,000`).join(" + ")}</td><td>${t}${usd(e.floor)}</td></tr>`);
+  tp.innerHTML=`<h2>${head} <span class="gpus">${blocks}</span><span class="key">${e.parts.length>1?`Mixed <button type="button" class="i" data-i="mix" aria-label="About mixed traffic">i</button>`:""} Capacity <button type="button" class="i" data-i="cap" aria-label="About capacity">i</button></span></h2>
+    <div class="kfs">${kf.join("")}</div><div class="scroll"><table class="sum">${rows.join("")}</table></div>`;
+}
+
+// pop-ups: one popover, filled from INFO and placed next to the clicked (i)
+const pop=$("pop");
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest(".i");
+  if(b){
+    ev.preventDefault();ev.stopPropagation();
+    const [t,p]=INFO[b.dataset.i];$("pop-t").textContent=t;$("pop-p").textContent=p;
+    const r=b.getBoundingClientRect();
+    if(pop.showPopover){try{pop.hidePopover()}catch(e){}pop.showPopover()}else pop.style.display="block";
+    const w=pop.offsetWidth,h=pop.offsetHeight;
+    pop.style.left=Math.max(16,Math.min(r.left-12,innerWidth-w-16))+"px";
+    pop.style.top=(r.bottom+8+h>innerHeight?Math.max(16,r.top-8-h):r.bottom+8)+"px";
+    return;
+  }
+  if(!pop.showPopover&&!ev.target.closest("#pop"))pop.style.display="none";
+  const tb=ev.target.closest("[data-s]"),rw=ev.target.closest("[data-c]"),v=ev.target.closest("[data-v]"),m=ev.target.closest("[data-m]");
+  if(tb){st.ps=tb.dataset.s;render();document.querySelector(`[data-s="${st.ps}"]`).focus()}
+  if(rw){st.pc=rw.dataset.c;render();document.querySelector(`[data-c="${st.pc}"]`).focus()}
+  if(v){st.view=v.dataset.v;render()}
+  if(m){st.mode=m.dataset.m;render()}
+},true);
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!pop.showPopover)pop.style.display="none"});
+addEventListener("scroll",()=>{try{pop.hidePopover()}catch(e){pop.style.display="none"}},{passive:true});
+// arrow keys move between setup tabs or combination rows
+$("view").addEventListener("keydown",ev=>{
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[ev.key];if(!d)return;
+  const els=[...$("view").querySelectorAll("[role=tab]")],i=els.indexOf(document.activeElement);if(i<0)return;
+  ev.preventDefault();els[(i+d+els.length)%els.length].click();
+});
+nums.forEach(k=>$(k).addEventListener("input",()=>{st[k]=Math.max(k==="peak"?1:0,parseFloat($(k).value)||0);render()}));
+$("reset").addEventListener("click",()=>{st.pl4=LIST.L4;st.pa100=LIST.A100;fillNums();render()});
+fillNums();render();
+}
+</script>
+</body>
+</html>

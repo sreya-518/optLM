@@ -6,6 +6,9 @@
 **Status: not supported; the opposite holds.** Speculation stops paying off sooner on **chat**. Evidence:
 `speculativedecoding/RESULTS.md` (runs sd-r2 and sd-r3, and the four-factor ablation 1100–1111), 3 repeats each.
 
+Figure: [cost](figures/h3_cost.pdf) ($ per million output tokens: off vs. n-gram vs. 1B draft, chat and agent;
+[PNG](figures/h3_cost.png)). Data: `figures/data/h3_cost.dat`, copied from `speculativedecoding/RESULTS.md`.
+
 | | Chat | Agent |
 |---|---|---|
 | Acceptance (share of guessed tokens kept, n-gram) | 0.32 | 0.60–0.66 |

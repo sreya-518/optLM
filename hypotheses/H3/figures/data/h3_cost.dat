@@ -1,0 +1,8 @@
+# H3: $ per million output tokens at capacity, L4 vLLM, $0.71/h. Runs sd-r2 (off, 1B draft) and sd-r3 (n-gram),
+# 3 repeats each. Copied from speculativedecoding/RESULTS.md ("Capacity and cost"); the raw trial files behind it
+# are local only (speculativedecoding/results/), regenerate with speculativedecoding/summarize.py.
+# sd = SD over repeats (0 where all repeats had the same capacity); nan = fails the SLO at every rate.
+label      chat  chat_sd  agent  agent_sd
+Off        0.39  0.17     3.42   0
+N-gram     0.59  0        1.71   0
+1B-draft   nan   0        1.71   0

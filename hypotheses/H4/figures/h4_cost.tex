@@ -1,4 +1,4 @@
-% H4: $ per million output tokens at capacity (team grid rule), CPKS 1111. Bars = mean of 3 repeats, error bars = SD.
+% H4: $ per million output tokens at capacity (team grid rule), CPKS 1111. Bars = mean of 3 repeats, error bars = SD (noted under the plot).
 % L4 $0.71/h, A100 $3.67/h. Data: data/h4_cost_{chat,agent}.dat from hypotheses/H4/analyze_h4.py.
 % Caption note: A100 vLLM (*) passes the top tested rate, so its cost is an upper bound.
 \documentclass[border=5pt]{standalone}
@@ -16,5 +16,8 @@
   table[x=label, y=usd, y error=usd_sd, meta=usd] {data/h4_cost_agent.dat};
 \legend{Chat, Agent}
 \end{axis}
+\node[anchor=north, font=\scriptsize, align=center] at ([yshift=-4pt]current axis.below south)
+  {Bars: mean of 3 repeats. Error bars: $\pm$1 SD over the 3 repeats,\\ not a confidence interval.
+   $^{*}$Passed the top tested rate (8/s) in every repeat,\\ so its cost is an upper bound.};
 \end{tikzpicture}
 \end{document}
