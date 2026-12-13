@@ -77,3 +77,51 @@ on the GPU VM so laptop network latency does not affect measurements. Run one
 GPU experiment at a time, preserve its protocol and raw results, and stop the
 VM when finished. VM creation commands start paid resources; retained disks,
 snapshots and networking can continue to incur charges after a VM stops.
+
+## Reproducing results
+
+Every table and figure in the report can be rebuilt **on a laptop, without a GPU**,
+from the trial logs committed in this repository. Only re-running the experiments
+themselves needs a GPU.
+
+**Laptop requirements:** Python 3.10 or newer (standard library only). To build the
+figures you also need [tectonic](https://tectonic-typesetting.github.io)
+(`brew install tectonic`; it downloads LaTeX packages on its first run, so it needs
+internet once) and optionally poppler (`brew install poppler`) for the PNG copies.
+Run all commands from the repository root.
+
+### Rebuild from committed logs (no GPU)
+
+| Result in the report | Command | Output |
+| --- | --- | --- |
+| Traffic bundle integrity | `python -m traffic.bundle verify traffic/data/shared-v1` | pass/fail |
+| Ablation figures: cumulative view and all 16 CPKS configurations (480 trials) | `python3 ablations/plot_capacity.py && bash hypotheses/style/build_figures.sh` | `ablations/figures/ablation_{cumulative,capacity}.pdf` |
+| Leave-one-out table and cost per million tokens / per 1,000 requests / per 1,000 sessions | `python3 cost/cost_table.py` | `cost/cost_table.md`, `cost/index.html` |
+| Monthly cost calculator | `python3 cost/calculator.py --chat 200000 --agent 20000` | printed table |
+| H3 figure: speculation off vs. n-gram vs. 1B draft | `bash hypotheses/style/build_figures.sh` | `hypotheses/H3/figures/h3_cost.pdf` (data from [speculativedecoding/RESULTS.md](speculativedecoding/RESULTS.md)) |
+| H4 tables and figures: L4 vs. A100, vLLM vs. SGLang | `python3 hypotheses/H4/analyze_h4.py && bash hypotheses/style/build_figures.sh` | `hypotheses/H4/summary.md`, `trials.csv`, `figures/h4_*.pdf` |
+| Unit tests for the runners | `python -m unittest ablations.test_ablation contbatching.test_contbatching -v` | test report |
+
+The analysis scripts rebuild the committed tables and data files exactly. The rebuilt
+figure PDFs match the committed ones except for an embedded build timestamp.
+
+### Re-run the experiments (GPU required)
+
+These start paid Google Cloud resources. Follow [docs/GCP_SETUP.md](docs/GCP_SETUP.md)
+first. Model weights are not in this repository: the VM downloads
+[meta-llama/Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)
+from Hugging Face, which requires accepting Meta's license and running `hf auth login`.
+
+| Experiment | GPU | Entry point |
+| --- | --- | --- |
+| Four-factor ablation, all 16 CPKS configurations × 2 workloads × 5 rates × 3 repeats | 1× L4 (24 GB) | `python -m ablations.run`; see [ablations/README.md](ablations/README.md) |
+| Continuous batching and Hugging Face baseline | 1× L4 | [contbatching/README.md](contbatching/README.md) |
+| PagedAttention | 1× L4 | [pagedattention/README.md](pagedattention/README.md) |
+| Prefix caching | 1× L4 | [prefixcaching/README.md](prefixcaching/README.md) |
+| Speculative decoding (sd-r2, sd-r3) | 1× L4 | `speculativedecoding/vm/plan_sd_r{2,3}.sh`; see [speculativedecoding/README.md](speculativedecoding/README.md) |
+| H4: SGLang on the L4 | 1× L4 | `speculativedecoding/l4/run_l4_sglang.py` |
+| H4: vLLM and SGLang on the A100 | 1× A100 (40 GB) | `speculativedecoding/a100/run_a100.py`, `run_a100_sglang.py` |
+
+Copy new trial logs into the matching `logs/` folder, then run the laptop commands
+above to rebuild the tables and figures. Results from new runs will vary slightly
+from ours; the committed logs are the ones used in the report.
