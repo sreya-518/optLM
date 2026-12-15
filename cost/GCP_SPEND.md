@@ -16,11 +16,6 @@ $113 of measured runs.
 | Under the $400 | **$15.85** |
 | **Paid out of pocket** | **$0.00** |
 
-Credit is held per billing account, not pooled. Two accounts spent more than their $100 ($54.76 over in total),
-which was covered by credit from other courses on those accounts ($9.53 of it still pending). The other two have
-$70.61 of course credit left between them. So $329.39 of the course credit was used, $54.76 of other credit, and
-nothing was paid.
-
 The spend covers the four techniques' own experiments, the 2⁴ ablation (CPKS 0000–1111, three repeats each), the
 A100 runs for H4 and the L4 SGLang engine comparison.
 
