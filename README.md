@@ -24,7 +24,7 @@ The earlier Qwen static/continuous batching proof of concept is retained in
 
 ## Shared workload
 
-The frozen team workload is checked into this private repository at
+The frozen team workload is checked into this repository at
 `traffic/data/shared-v1`.
 
 | Workload | Inputs | Offered-rate unit |
