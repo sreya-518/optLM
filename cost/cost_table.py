@@ -8,7 +8,7 @@ Reads the trial.json files already in Git and writes
 build_rows() returns the same rows for cost/calculator.py (no file in between).
 
 Setups
-  - L4 vLLM, four-factor ablation (CPKS configs from the three shares on main; 0100-0111 not yet in Git)
+  - L4 vLLM, four-factor ablation (all 16 CPKS configs, from the four shares)
   - L4 SGLang, A100 vLLM, A100 SGLang: CPKS 1111 only (the H4 runs)
 
 Rules (same as hypotheses/H4/analyze_h4.py):
@@ -18,8 +18,8 @@ Rules (same as hypotheses/H4/analyze_h4.py):
   - capacity 8 is the top of the tested grid, so capacity there is a lower bound and cost an upper bound;
   - no passing rate: the setup cannot meet the SLO even at 0.5 req/s (or sessions/s), so no cost is given.
 
-Protocols: the ablation shares share one protocol except the load generator's HTTP client (httpx 0.28.1 in the
-continuous-batching and prefix-caching shares, 0.29.0 in the speculative-decoding share). Server, model, GPU,
+Protocols: the ablation shares share one protocol except the load generator's HTTP client (httpx 0.28.1 for
+configs 0000-0011 and 1000-1011, 0.29.0 for 0100-0111 and 1100-1111). Server, model, GPU,
 traffic and settings are identical; this script allows that one difference and refuses any other.
 
   python3 cost/cost_table.py
@@ -39,6 +39,7 @@ ALLOWED_ENV_DIFF = {"httpx"}
 # (setup label, GPU, engine, directory holding <config>/<workload>/rate-*/repeat-*/attempt-*/trial.json)
 SOURCES = [
     ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "sreya" / "full"),
+    ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "mikul" / "full"),
     ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "raghav" / "full"),
     ("L4 vLLM", "L4", "vLLM", ROOT / "ablations" / "logs" / "joshita" / "full"),
     ("L4 SGLang", "L4", "SGLang", ROOT / "speculativedecoding" / "logs" / "l4-sglang" / "full"),
@@ -156,8 +157,7 @@ def main():
           "$0.71/h (L4) and $3.67/h (A100). `≤` marks setups that passed the top tested rate: their real capacity "
           "is higher and their cost lower. \"no rate passes\" means the SLO fails even at 0.5. "
           "\"—\" means some repeats pass and others don't.", "",
-          "CPKS = continuous batching, PagedAttention, prefix caching, speculative decoding (1 = on). "
-          "Configs 0100–0111 are not in Git yet.", ""]
+          "CPKS = continuous batching, PagedAttention, prefix caching, speculative decoding (1 = on).", ""]
     for w in WORKLOADS:
         unit = "req/s" if w == "chat" else "sessions/s"
         extra = "" if w == "chat" else " $ / 1,000 sessions |"
@@ -176,7 +176,7 @@ def main():
     md += ["One agent session is one HotpotQA question: about 5 model requests (each step resends the growing "
            "history) with about 23 output tokens each; one chat request has about 168 output tokens. So per "
            "request, agent traffic is cheap; per output token, it is expensive.", "",
-           "The speculative-decoding share ran with httpx 0.29.0 in the load generator, the other shares with 0.28.1; "
+           "Configs 0000–0011 and 1000–1011 ran with httpx 0.28.1 in the load generator, 0100–0111 and 1100–1111 with 0.29.0; "
            "everything else in the protocol is identical."]
     (OUT / "cost_table.md").write_text("\n".join(md) + "\n")
 

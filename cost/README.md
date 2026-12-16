@@ -11,7 +11,7 @@ Two scripts, standard-library Python 3 only, reading the trial logs already in G
 | [`GCP_SPEND.md`](GCP_SPEND.md) | What the runs actually cost on Google Cloud (region, Spot vs. on-demand) vs. the list prices |
 
 ```bash
-python3 cost/cost_table.py                               # rebuild the table after new logs land (e.g. 0100-0111)
+python3 cost/cost_table.py                               # rebuild the table after new logs land
 python3 cost/calculator.py --chat 200000 --agent 20000   # compare all setups, everything on (CPKS 1111)
 python3 cost/calculator.py --agent 50000 --config 1110 --setup "L4 vLLM" --peak 3
 ```
@@ -34,6 +34,5 @@ python3 cost/calculator.py --agent 50000 --config 1110 --setup "L4 vLLM" --peak 
 - **`≤`** marks setups that passed the top tested rate (8/s); their real capacity is higher, so their cost is lower.
 - **Mixed chat and agent traffic** on one GPU is estimated by adding each workload's share of capacity.
   Each workload was measured alone.
-- **Configs 0100–0111** are not in Git yet; rerun `cost_table.py` once they are.
-- **Load-generator version:** the speculative-decoding ablation share ran with httpx 0.29.0, the other
-  shares with 0.28.1. The protocol is otherwise identical; `cost_table.py` allows only that difference.
+- **Load-generator version:** configs 0000–0011 and 1000–1011 ran with httpx 0.28.1, 0100–0111 and
+  1100–1111 with 0.29.0. The protocol is otherwise identical; `cost_table.py` allows only that difference.
